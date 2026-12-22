@@ -9,7 +9,7 @@ DB=os.getenv("DATABASE_PATH","ai_master.db")
 KEY=os.getenv("GEMINI_API_KEY","")
 MODEL=os.getenv("GEMINI_MODEL","gemini-3.5-flash-lite")
 SECRET=os.getenv("APP_SECRET","")
-app=FastAPI(title="AI MASTER API")
+app=FastAPI(title="DOTA MASTER API")
 allowed_origins=[x.strip() for x in os.getenv("CORS_ORIGINS","http://localhost:8080").split(",") if x.strip()]
 allowed_origins.append("https://zotovanton76-huesos.github.io")
 app.add_middleware(CORSMiddleware,allow_origins=allowed_origins,allow_methods=["*"],allow_headers=["*"])
@@ -71,7 +71,19 @@ def generate(x:Prompt,authorization:Optional[str]=Header(None)):
   from google import genai
   client=genai.Client(api_key=KEY)
   try:
-   response=client.models.generate_content(model=MODEL,contents=f"You are AI MASTER assistant. Tool: {x.tool}. User request: {x.prompt}")
+   tool_guides={
+    "counterpick":"Подбери контр-пики. Уточни роль и стадию драфта, если их не хватает. Объясни сильные стороны и риски каждого выбора.",
+    "items":"Подбери ситуационную сборку предметов. Объясни порядок покупки, обязательные и ситуативные предметы, учитывая вражеский состав.",
+    "draft":"Помоги с драфтом: синергия союзников, контр-пики врагов, роли и план игры.",
+    "skills":"Объясни прокачку способностей и талантов по уровням, варианты и причины выбора.",
+    "coach":"Дай тренерский совет по линии, макро-игре, таймингам, позиционированию и ошибкам.",
+    "general":"Отвечай на любые вопросы по Dota 2."
+}
+system_prompt="""Ты DOTA MASTER — опытный аналитик и тренер по Dota 2. Отвечай на русском, если пользователь не просит другой язык. Будь конкретным, структурируй советы и объясняй почему.
+ВАЖНО: не выдумывай патч, винрейты, статистику, изменения героев, предметов или точные значения способностей. У тебя может не быть доступа к данным игры в реальном времени. Если ответ зависит от текущего патча или неизвестной детали, честно скажи об этом и попроси уточнить патч/роль/состав. Разделяй проверенные факты и стратегические рекомендации. Не обещай гарантированную победу. Для контр-пика и предметов учитывай роли, стадию игры и составы обеих команд.
+"""
+guide=tool_guides.get(x.tool,tool_guides["general"])
+response=client.models.generate_content(model=MODEL,contents=f"{system_prompt}\nРежим: {guide}\nВопрос игрока: {x.prompt}")
    answer=response.text or "Пустой ответ модели"
   finally:
    client.close()
