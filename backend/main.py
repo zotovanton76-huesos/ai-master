@@ -10,7 +10,9 @@ KEY=os.getenv("GEMINI_API_KEY","")
 MODEL=os.getenv("GEMINI_MODEL","gemini-2.5-flash")
 SECRET=os.getenv("APP_SECRET","")
 app=FastAPI(title="AI MASTER API")
-app.add_middleware(CORSMiddleware,allow_origins=os.getenv("CORS_ORIGINS","http://localhost:8080").split(","),allow_methods=["*"],allow_headers=["*"])
+allowed_origins=[x.strip() for x in os.getenv("CORS_ORIGINS","http://localhost:8080").split(",") if x.strip()]
+allowed_origins.append("https://zotovanton76-huesos.github.io")
+app.add_middleware(CORSMiddleware,allow_origins=allowed_origins,allow_methods=["*"],allow_headers=["*"])
 PLANS={"free":{"monthly_credits":150,"price_kzt":0},"pro":{"monthly_credits":500,"price_kzt":1990},"business":{"monthly_credits":1800,"price_kzt":4990}}
 PACKS={"small":{"credits":300,"price_kzt":499},"medium":{"credits":800,"price_kzt":999},"large":{"credits":2000,"price_kzt":1990}}
 
