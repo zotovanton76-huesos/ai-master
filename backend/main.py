@@ -69,9 +69,14 @@ def generate(x:Prompt,authorization:Optional[str]=Header(None)):
  if not KEY: raise HTTPException(503,"Добавьте GEMINI_API_KEY в переменные сервера")
  try:
   from google import genai
-  response=genai.Client(api_key=KEY).models.generate_content(model=MODEL,contents=f"You are AI MASTER assistant. Tool: {x.tool}. User request: {x.prompt}")
-  answer=response.text or "Пустой ответ модели"
- except Exception as e: raise HTTPException(502,"Ошибка Gemini API: "+str(e)[:200])
+  client=genai.Client(api_key=KEY)
+  try:
+   response=client.models.generate_content(model=MODEL,contents=f"You are AI MASTER assistant. Tool: {x.tool}. User request: {x.prompt}")
+   answer=response.text or "Пустой ответ модели"
+  finally:
+   client.close()
+ except Exception as e:
+  raise HTTPException(502,"Ошибка Gemini API: "+str(e)[:200])
  with conn() as c:
   cur=c.execute("UPDATE users SET credits=credits-1 WHERE id=? AND credits>0",(u["id"],))
   if cur.rowcount!=1: raise HTTPException(402,"Недостаточно кредитов")
