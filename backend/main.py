@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 
 DB=os.getenv("DATABASE_PATH","ai_master.db")
 KEY=os.getenv("GEMINI_API_KEY","")
-MODEL=os.getenv("GEMINI_MODEL","gemini-2.5-flash")
+MODEL=os.getenv("GEMINI_MODEL","gemini-3.5-flash-lite")
 SECRET=os.getenv("APP_SECRET","")
 app=FastAPI(title="AI MASTER API")
 allowed_origins=[x.strip() for x in os.getenv("CORS_ORIGINS","http://localhost:8080").split(",") if x.strip()]
