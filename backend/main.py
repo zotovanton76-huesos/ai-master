@@ -1,0 +1,78 @@
+import os, sqlite3, secrets, hashlib, hmac
+from datetime import datetime, timezone
+from typing import Optional
+from fastapi import FastAPI, HTTPException, Header
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+DB=os.getenv("DATABASE_PATH","ai_master.db")
+KEY=os.getenv("GEMINI_API_KEY","")
+MODEL=os.getenv("GEMINI_MODEL","gemini-2.5-flash")
+SECRET=os.getenv("APP_SECRET","")
+app=FastAPI(title="AI MASTER API")
+app.add_middleware(CORSMiddleware,allow_origins=os.getenv("CORS_ORIGINS","http://localhost:8080").split(","),allow_methods=["*"],allow_headers=["*"])
+PLANS={"free":{"monthly_credits":150,"price_kzt":0},"pro":{"monthly_credits":500,"price_kzt":1990},"business":{"monthly_credits":1800,"price_kzt":4990}}
+PACKS={"small":{"credits":300,"price_kzt":499},"medium":{"credits":800,"price_kzt":999},"large":{"credits":2000,"price_kzt":1990}}
+
+def conn():
+ c=sqlite3.connect(DB); c.row_factory=sqlite3.Row; return c
+with conn() as c:
+ c.execute("CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE NOT NULL,pw TEXT NOT NULL,plan TEXT NOT NULL,credits INTEGER NOT NULL,created TEXT NOT NULL)")
+ c.execute("CREATE TABLE IF NOT EXISTS usage(id INTEGER PRIMARY KEY,user_id TEXT,tool TEXT,credits INTEGER,created TEXT)")
+def pw_hash(p,s=None):
+ s=s or secrets.token_hex(16); return s+"$"+hashlib.pbkdf2_hmac("sha256",p.encode(),s.encode(),200000).hex()
+def token(uid):
+ if not SECRET: raise HTTPException(503,"APP_SECRET не настроен")
+ return uid+"."+hmac.new(SECRET.encode(),uid.encode(),hashlib.sha256).hexdigest()
+def user(auth):
+ if not auth or not auth.startswith("Bearer ") or not SECRET: raise HTTPException(401,"Нужна авторизация")
+ try: uid,sig=auth[7:].rsplit(".",1)
+ except ValueError: raise HTTPException(401,"Недействительный токен")
+ good=hmac.new(SECRET.encode(),uid.encode(),hashlib.sha256).hexdigest()
+ if not hmac.compare_digest(sig,good): raise HTTPException(401,"Недействительный токен")
+ with conn() as c: u=c.execute("SELECT * FROM users WHERE id=?",(uid,)).fetchone()
+ if not u: raise HTTPException(401,"Пользователь не найден")
+ return u
+class Credentials(BaseModel):
+ email:str=Field(min_length=5,max_length=254)
+ password:str=Field(min_length=10,max_length=128)
+class Prompt(BaseModel):
+ prompt:str=Field(min_length=2,max_length=10000)
+ tool:str=Field(default="assistant",max_length=40)
+@app.get("/api/health")
+def health(): return {"status":"ok","gemini_configured":bool(KEY),"model":MODEL}
+@app.get("/api/plans")
+def plans(): return {"plans":PLANS,"credit_packs":PACKS,"payments_enabled":False}
+@app.post("/api/register")
+def register(x:Credentials):
+ uid=secrets.token_urlsafe(18); email=x.email.strip().lower()
+ try:
+  with conn() as c: c.execute("INSERT INTO users VALUES(?,?,?,?,?,?)",(uid,email,pw_hash(x.password),"free",PLANS["free"]["monthly_credits"],datetime.now(timezone.utc).isoformat()))
+ except sqlite3.IntegrityError: raise HTTPException(409,"Email уже зарегистрирован")
+ return {"token":token(uid),"email":email,"plan":"free","credits":PLANS["free"]["monthly_credits"]}
+@app.post("/api/login")
+def login(x:Credentials):
+ with conn() as c: u=c.execute("SELECT * FROM users WHERE email=?",(x.email.strip().lower(),)).fetchone()
+ if not u: raise HTTPException(401,"Неверный email или пароль")
+ salt,digest=u["pw"].split("$",1)
+ if not hmac.compare_digest(pw_hash(x.password,salt).split("$",1)[1],digest): raise HTTPException(401,"Неверный email или пароль")
+ return {"token":token(u["id"]),"email":u["email"],"plan":u["plan"],"credits":u["credits"]}
+@app.get("/api/me")
+def me(authorization:Optional[str]=Header(None)):
+ u=user(authorization); return {"email":u["email"],"plan":u["plan"],"credits":u["credits"]}
+@app.post("/api/generate")
+def generate(x:Prompt,authorization:Optional[str]=Header(None)):
+ u=user(authorization)
+ if u["credits"]<1: raise HTTPException(402,"Кредиты закончились")
+ if not KEY: raise HTTPException(503,"Добавьте GEMINI_API_KEY в переменные сервера")
+ try:
+  from google import genai
+  response=genai.Client(api_key=KEY).models.generate_content(model=MODEL,contents=f"You are AI MASTER assistant. Tool: {x.tool}. User request: {x.prompt}")
+  answer=response.text or "Пустой ответ модели"
+ except Exception as e: raise HTTPException(502,"Ошибка Gemini API: "+str(e)[:200])
+ with conn() as c:
+  cur=c.execute("UPDATE users SET credits=credits-1 WHERE id=? AND credits>0",(u["id"],))
+  if cur.rowcount!=1: raise HTTPException(402,"Недостаточно кредитов")
+  c.execute("INSERT INTO usage(user_id,tool,credits,created) VALUES(?,?,1,?)",(u["id"],x.tool,datetime.now(timezone.utc).isoformat()))
+  left=c.execute("SELECT credits FROM users WHERE id=?",(u["id"],)).fetchone()["credits"]
+ return {"answer":answer,"credits":left}
