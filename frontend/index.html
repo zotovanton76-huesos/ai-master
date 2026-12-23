@@ -620,12 +620,8 @@ a.active,
 header nav a.active:hover,
 nav a.active:hover{background:linear-gradient(105deg,#6b21a8,#a855f7)!important;color:#fff!important}
 
-/* Bounty Hunter — animated full-size companion */
-.portal-main #assistant .chatwindow{position:relative!important;overflow:visible!important}
-.portal-main #assistant .messages{display:block!important;position:relative!important;overflow:visible!important;min-height:108px!important;max-height:none!important;padding-top:66px!important}
-.portal-main #assistant .assistant-welcome{position:relative;display:flex;align-items:center;min-height:54px;padding:10px 12px;border:1px solid #ffffff1c;border-radius:10px;background:linear-gradient(135deg,#222b3a,#171e2b);box-shadow:inset 0 1px #ffffff08}
-.portal-main #assistant .assistant-welcome-text{font-size:11px;line-height:1.5;color:#e9edf6}
-.portal-main #assistant .assistant-welcome-text strong{display:block;color:#fff;font:700 13px Sora,Inter,sans-serif;margin-bottom:3px}
+/* Bounty Hunter — companion isolated from the existing page layout */
+.portal-main #assistant .assistant-welcome{position:relative!important}
 #bountyCompanion{position:absolute;right:16px;top:-132px;width:190px;height:190px;padding:0;border:0;background:transparent;cursor:pointer;z-index:8;filter:drop-shadow(0 7px 12px #000b);transform-origin:65% 90%;animation:bh-sleep 3.4s ease-in-out infinite}
 #bountyCompanion img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;pointer-events:none;image-rendering:auto}
 #bountyCompanion .bh-hint{position:absolute;right:112px;top:-2px;white-space:nowrap;padding:8px 13px;border:1px solid #c084fc;border-radius:20px 20px 20px 5px;background:#171023;color:#fff;font:800 11px Inter,sans-serif;box-shadow:0 0 22px #a855f766}
@@ -633,11 +629,16 @@ nav a.active:hover{background:linear-gradient(105deg,#6b21a8,#a855f7)!important;
 #bountyCompanion:hover{filter:drop-shadow(0 0 16px #a855f7);animation:bh-wiggle .42s ease-in-out infinite}
 #bountyCompanion.is-launched{position:fixed;left:0;top:0;right:auto;bottom:auto;width:118px;height:118px;z-index:1000;pointer-events:none;animation:none;transition:left .09s linear,top .09s linear;filter:drop-shadow(0 7px 12px #000c)}
 #bountyCompanion.is-launched .bh-hint{display:none}
-#bountyCompanion.is-launched img{mix-blend-mode:normal;transition:transform .12s ease}#bountyCompanion.is-running img{animation:bh-run .22s ease-in-out infinite}#bountyCompanion.is-jumping img{animation:bh-air .62s ease-in-out}#bountyCompanion.is-fallen img{animation:bh-fall .85s ease-in-out}
+#bountyCompanion.is-launched img{mix-blend-mode:normal;transition:transform .12s ease}
+#bountyCompanion.is-running img{animation:bh-run .22s ease-in-out infinite}
+#bountyCompanion.is-jumping img{animation:bh-air .62s ease-in-out}
+#bountyCompanion.is-fallen img{animation:bh-fall .85s ease-in-out}
 @keyframes bh-sleep{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(5px)}}
 @keyframes bh-wiggle{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-5px)}}
-@keyframes bh-run{0%,100%{transform:translateY(0) rotate(-5deg) scaleX(var(--bh-dir,1))}50%{transform:translateY(-9px) rotate(5deg) scaleX(var(--bh-dir,1))}}@keyframes bh-air{0%{transform:translateY(0) rotate(0)}45%{transform:translateY(-22px) rotate(18deg)}100%{transform:translateY(0) rotate(0)}}@keyframes bh-fall{0%,100%{transform:rotate(0)}25%{transform:rotate(80deg) translateY(12px)}60%{transform:rotate(95deg) translateY(16px)}}
-@media(max-width:720px){#bountyCompanion{width:138px;height:138px;top:-94px;right:8px}#bountyCompanion .bh-hint{right:82px;top:0}.portal-main #assistant .messages{padding-top:52px!important}#bountyCompanion.is-launched{width:96px;height:96px}}
+@keyframes bh-run{0%,100%{transform:translateY(0) rotate(-5deg) scaleX(var(--bh-dir,1))}50%{transform:translateY(-9px) rotate(5deg) scaleX(var(--bh-dir,1))}}
+@keyframes bh-air{0%{transform:translateY(0) rotate(0)}45%{transform:translateY(-22px) rotate(18deg)}100%{transform:translateY(0) rotate(0)}}
+@keyframes bh-fall{0%,100%{transform:rotate(0)}25%{transform:rotate(80deg) translateY(12px)}60%{transform:rotate(95deg) translateY(16px)}}
+@media(max-width:720px){#bountyCompanion{width:138px;height:138px;top:-94px;right:8px}#bountyCompanion .bh-hint{right:82px;top:0}#bountyCompanion.is-launched{width:96px;height:96px}}
 
 </style></head>
 <body>
