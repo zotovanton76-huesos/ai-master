@@ -103,6 +103,29 @@ footer{margin-top:20px;padding:30px 0;background:#080b12}
 @media(max-width:780px){.wrap{width:calc(100% - 26px)}header{height:66px}.hero{padding-top:17px}.banner{min-height:330px}.bannerin{padding:30px 25px}.banner:before{width:65%;opacity:.38}.rightgrid{grid-template-columns:1fr}.herogrid{grid-template-columns:repeat(5,minmax(0,1fr))}.section{padding:25px 0}.sectionhead h2{font-size:24px}}
 @media(max-width:500px){.wrap{width:calc(100% - 20px)}.headright{gap:5px}.steam{padding:9px 10px;font-size:10px}.banner{min-height:320px}.bannerin{padding:25px 20px}.banner h1{font-size:43px}.banner:before{width:100%;opacity:.24}.herogrid{grid-template-columns:repeat(3,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,1fr)}.feature{min-height:90px}}
 
+
+/* Exact reference layout: left navigation, center portal, right rail */
+.portal-shell{display:grid;grid-template-columns:218px minmax(0,1fr) 290px;gap:17px;align-items:start;padding-top:22px}
+.portal-left,.portal-right{position:sticky;top:92px;display:flex;flex-direction:column;gap:13px;min-width:0}
+.portal-sidecard{background:linear-gradient(145deg,#171e2b,#0d131e);border:1px solid #ffffff1b;border-radius:16px;padding:16px;box-shadow:0 12px 35px #0005}
+.portal-sidecard h3{font-size:13px;margin:0 0 12px}.portal-left .brand{font-size:18px;margin:3px 0 10px}
+.portal-menu{display:grid;gap:5px}.portal-menu a{padding:10px 11px;border-radius:9px;color:#b9c3d4;font-size:12px;font-weight:700;transition:.2s}
+.portal-menu a:hover{background:#ff40551b;color:#fff;transform:translateX(3px)}
+.portal-main{min-width:0}.portal-main>.hero{display:block;padding:0;margin:0}.portal-main .banner{min-height:365px}
+.portal-main #profile{margin-top:14px}.portal-main #assistant{padding-top:25px}
+.portal-right .newsbox{padding:16px}.portal-right .newsmini img{width:78px;height:55px}
+.portal-right #team{padding:0}.portal-right #team .sectionhead{display:block}.portal-right #team .sectionhead h2{font-size:19px}
+.portal-right #team .grid3{grid-template-columns:1fr;gap:8px}.portal-right #team .search,.portal-right #team .filter{width:100%;min-width:0}
+.portal-right #team .panel{padding:14px}.portal-right #team .btn{width:100%;margin-top:8px}
+.portal-main .section{padding-top:25px}.portal-main #heroes{padding-top:28px}
+.portal-main .herogrid{grid-template-columns:repeat(7,minmax(0,1fr))}
+.portal-main .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+.portal-main .guides{grid-template-columns:repeat(3,minmax(0,1fr))}
+.portal-main .chatlayout{grid-template-columns:220px minmax(0,1fr)}
+.portal-main .banner:before{width:65%}
+@media(max-width:1180px){.portal-shell{grid-template-columns:190px minmax(0,1fr)}.portal-right{position:static;grid-column:2;display:grid;grid-template-columns:1fr 1fr}.portal-right #team{grid-column:2}.portal-main .herogrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:760px){.portal-shell{display:flex;flex-direction:column;padding-top:12px}.portal-left,.portal-right{position:static;width:100%}.portal-left{display:grid;grid-template-columns:1fr 1fr}.portal-left .portal-sidecard:first-child{grid-column:1/-1}.portal-right{display:flex}.portal-main{width:100%}.portal-main .banner{min-height:320px}.portal-main .herogrid{grid-template-columns:repeat(4,minmax(0,1fr))}.portal-main .chatlayout{grid-template-columns:1fr}.portal-main .grid3{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.portal-left{grid-template-columns:1fr}.portal-main .herogrid{grid-template-columns:repeat(3,minmax(0,1fr))}.portal-main .guides{grid-template-columns:1fr}.portal-main .grid3{grid-template-columns:1fr}}
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
@@ -140,5 +163,30 @@ $('teamBtn').addEventListener('click',()=>{$('chatStatus').textContent='Проф
 const authBox=document.createElement('section');authBox.className='section';authBox.innerHTML='<div class="panel"><div class="paneltitle"><h3>Вход в TohaDota2 AI</h3><span class="muted">Аккаунт сайта</span></div><div class="grid3"><input class="search" id="authEmail" type="email" placeholder="Email"><input class="search" id="authPassword" type="password" placeholder="Пароль (от 10 символов)"><div style="display:flex;gap:8px"><button class="btn" id="doLogin">Войти</button><button class="btn ghost" id="doRegister">Регистрация</button></div></div><div class="muted" id="authStatus" style="margin-top:8px"></div><button class="btn ghost" id="doLogout" style="margin-top:10px">Выйти</button></div>';$('assistant').after(authBox);
 async function auth(mode){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password){$('authStatus').textContent='Укажи email и пароль.';return}try{const r=await fetch(API+'/api/'+mode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})}),d=await r.json();if(!r.ok)throw Error(d.detail||'Ошибка входа');token=d.token;localStorage.setItem('aimaster_token',token);$('authStatus').textContent='Успешный вход · '+d.email+' · кредитов: '+d.credits;refreshMe()}catch(e){$('authStatus').textContent='Ошибка: '+e.message}}
 $('doLogin').addEventListener('click',()=>auth('login'));$('doRegister').addEventListener('click',()=>auth('register'));$('doLogout').addEventListener('click',()=>{token=null;localStorage.removeItem('aimaster_token');$('authStatus').textContent='Ты вышел из аккаунта.';$('chatStatus').textContent='Войди, чтобы задавать вопросы.'});
-loadHeroes();loadNews();setInterval(loadNews,15*60*1000);refreshMe();
+
+function buildReferenceLayout(){
+ const main=document.querySelector('main.wrap'); if(!main||main.dataset.referenceLayout)return; main.dataset.referenceLayout='1';
+ const hero=main.querySelector('.hero'), banner=hero?.querySelector('.banner'), profile=$('profile'), news=$('news'), assistant=$('assistant'), team=$('team');
+ const shell=document.createElement('div');shell.className='portal-shell';
+ const left=document.createElement('aside');left.className='portal-left';
+ left.innerHTML='<div class="portal-sidecard"><div class="brand"><span class="logo">⚔</span>Toha<span style="color:#ff5967">Dota2</span></div><button class="steam" id="steamSide" style="width:100%">Войти через Steam</button><p class="muted" style="margin:9px 0 0">Подключи профиль и открой личную статистику.</p></div><div class="portal-sidecard"><h3>НАВИГАЦИЯ</h3><div class="portal-menu"><a href="#profile">◈ Моя статистика</a><a href="#assistant">✦ AI-тренер</a><a href="#heroes">⚔ Все герои</a><a href="#news">🔥 Новости</a><a href="#team">♜ Найти тиммейтов</a><a href="#builds">▣ Сборки предметов</a></div></div><div class="portal-sidecard"><h3>ТВОЙ ПРОГРЕСС</h3><p class="muted">Войди через Steam, чтобы отслеживать матчи, рейтинг и любимых героев.</p></div>';
+ const center=document.createElement('div');center.className='portal-main';
+ const right=document.createElement('aside');right.className='portal-right';
+ const newsCard=news;const teamSection=team;
+ if(banner)center.append(banner);
+ if(profile)center.append(profile);
+ if(newsCard)right.append(newsCard);
+ if(teamSection)right.append(teamSection);
+ const features=main.querySelector('.section:not(#heroes):not(#assistant):not(#team)');
+ if(features)center.append(features);
+ if(assistant)center.append(assistant);
+ const heroesSection=$('heroes')?.closest('.section');if(heroesSection)center.append(heroesSection);
+ const guides=[...main.querySelectorAll('.section')].find(s=>s.querySelector('.guides'));if(guides)center.append(guides);
+ const builds=document.createElement('section');builds.className='section';builds.id='builds';builds.innerHTML='<div class="sectionhead"><div><div class="tag">АКТУАЛЬНАЯ МЕТА</div><h2>Сборки предметов</h2></div><p>Подбирай предметы под героя, соперников и ход матча.</p></div><div class="grid3"><div class="guide"><h3>Стартовые предметы</h3><p>Начало линии, восстановление и базовые характеристики.</p></div><div class="guide"><h3>Основная сборка</h3><p>Ключевые предметы и тайминги для силы героя.</p></div><div class="guide"><h3>Ситуативные предметы</h3><p>Выбор защиты и урона в зависимости от вражеского драфта.</p></div></div>';
+ center.append(builds);
+ shell.append(left,center,right);main.replaceChildren(shell);
+ const steamSide=$('steamSide');steamSide?.addEventListener('click',()=>{$('steamBtn')?.click()});
+}
+
+buildReferenceLayout();loadHeroes();loadNews();setInterval(loadNews,15*60*1000);refreshMe();
 </script></body></html>
