@@ -553,11 +553,12 @@ body>*:not(.dota-wallpaper){position:relative;z-index:1}
 
 
 
-/* Purple-black global theme and one full-page Dota background; preserve layout */
+/* Purple-black theme with the Dota image painted directly on the page background */
 :root{--bg:#070610;--panel:#11101c;--panel2:#191528;--line:#39304f;--red:#a66bff;--purple:#a66bff}
-body{position:relative!important;isolation:isolate!important;background:#070610!important}
-body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(7,5,16,.78),rgba(8,5,19,.88)),linear-gradient(90deg,rgba(35,13,65,.42),rgba(5,5,13,.5),rgba(35,13,65,.42)),url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react//home/announcements/ti2023.jpg') center center/cover no-repeat;}
-header{background:rgba(8,6,18,.91)!important;border-bottom-color:#8b5acb44!important}
+html{background:#070610!important}
+body{position:relative!important;isolation:auto!important;background-color:#070610!important;background-image:linear-gradient(180deg,rgba(7,5,16,.70),rgba(8,5,19,.82)),linear-gradient(90deg,rgba(35,13,65,.38),rgba(5,5,13,.35),rgba(35,13,65,.38)),url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react//home/announcements/ti2023.jpg')!important;background-position:center,center,center 35%!important;background-size:cover!important;background-repeat:no-repeat!important;background-attachment:fixed!important}
+.dota-wallpaper{display:none!important}
+header{background:rgba(8,6,18,.88)!important;border-bottom-color:#8b5acb44!important}
 .banner{border-color:#8050b966!important}
 .btn{background:linear-gradient(110deg,#7b35c7,#51258f 60%,#35165e)!important;box-shadow:0 8px 28px #7135ad55!important}
 .btn.ghost{background:#ffffff0b!important;border-color:#a66bff55!important}
