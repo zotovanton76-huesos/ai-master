@@ -1,5 +1,8 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b0d13"><title>TohaDota2 — твой помощник в Dota 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b0d13;--panel:#131722;--panel2:#191f2c;--line:#293143;--red:#ed3345;--purple:#9b5cff;--text:#f3f5fb;--muted:#929bad;--green:#55d69e}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#39233a66,transparent 48%),var(--bg);color:var(--text);font:14px/1.55 Inter,system-ui,sans-serif}a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}button{cursor:pointer}.wrap{width:min(1450px,calc(100% - 36px));margin:auto}
@@ -549,6 +552,16 @@ body>*:not(.dota-wallpaper){position:relative;z-index:1}
 }
 
 
+
+/* Premium typography for TohaDota2 */
+body,button,input,textarea,select{font-family:'Inter',system-ui,sans-serif!important}
+h1,h2,h3,h4,.brand,.tag,.sectionhead,.portal-sidecard h3,.side-login b,.side-plus b{
+ font-family:'Sora','Inter',system-ui,sans-serif!important;
+ letter-spacing:-.035em;
+}
+h1,h2,h3{font-weight:700}
+.brand{font-weight:800;letter-spacing:-.045em}
+nav a,.pill,.steam,.btn{font-family:'Inter',system-ui,sans-serif!important;font-weight:700}
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
