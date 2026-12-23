@@ -691,8 +691,8 @@ async function sendChat(){const q=$('chatInput').value.trim();if(!q)return;if(!t
 
  // Bounty Hunter companion: leaps from the greeting to the input, then follows the pointer.
  (function bountyHunterCompanion(){
-  const mascot=$('bountyCompanion'),img=$('bountyCompanionImg'),input=$('chatInput'),chat=$('assistant');
-  if(!mascot||!img||!input||!chat)return;
+  const mascot=$('bountyCompanion'),img=$('bountyCompanionImg'),input=$('chatInput');
+  if(!mascot||!img||!input)return;
   const applyHeroImage=()=>{const h=heroes.find(x=>x.name==='npc_dota_hero_bounty_hunter');if(h)img.src=heroImage(h)};
   applyHeroImage();
   const observer=new MutationObserver(()=>{if(heroes.length){applyHeroImage();observer.disconnect()}});
@@ -701,29 +701,24 @@ async function sendChat(){const q=$('chatInput').value.trim();if(!q)return;if(!t
   mascot.addEventListener('click',()=>{
    if(launched)return;launched=true;
    const from=mascot.getBoundingClientRect(),to=input.getBoundingClientRect();
+   const endX=to.left+to.width*.68-55,endY=to.top-38;
    mascot.classList.add('is-launched');
    mascot.style.left=from.left+'px';mascot.style.top=from.top+'px';
-   mascot.animate([
-    {transform:'translate(0,0) rotate(0deg) scale(1)'},
-    {transform:'translate('+(to.left-from.left+to.width*.68)+'px,'+(to.top-from.top-65)+'px) rotate(18deg) scale(1.13)',offset:.68},
-    {transform:'translate('+(to.left-from.left+to.width*.68)+'px,'+(to.top-from.top-28)+'px) rotate(-12deg) scale(.9)',offset:.86},
-    {transform:'translate('+(to.left-from.left+to.width*.68)+'px,'+(to.top-from.top-40)+'px) rotate(0deg) scale(1)'}
+   const leap=mascot.animate([
+    {left:from.left+'px',top:from.top+'px',transform:'rotate(0deg) scale(1)'},
+    {left:(from.left+(endX-from.left)*.58)+'px',top:(from.top+(endY-from.top)*.58-55)+'px',transform:'rotate(18deg) scale(1.12)',offset:.58},
+    {left:endX+'px',top:(endY-10)+'px',transform:'rotate(-12deg) scale(.92)',offset:.86},
+    {left:endX+'px',top:endY+'px',transform:'rotate(0deg) scale(1)'}
    ],{duration:1150,easing:'cubic-bezier(.2,.8,.25,1)',fill:'forwards'});
-   mascot.style.left=(to.left+to.width*.68-55)+'px';mascot.style.top=(to.top-38)+'px';
-   mascot.animate([{filter:'brightness(1)'},{filter:'brightness(1.8)'},{filter:'brightness(1)'}],{duration:650});
+   leap.onfinish=()=>{mascot.style.left=endX+'px';mascot.style.top=endY+'px';mascot.style.transform='';mascot.animate([{filter:'brightness(1)'},{filter:'brightness(1.7)'},{filter:'brightness(1)'}],{duration:600})};
   });
   document.addEventListener('mousemove',e=>{
    if(!launched)return;
-   const dx=e.clientX-lastX,dy=e.clientY-lastY;
-   lastX=e.clientX;lastY=e.clientY;
-   const targetX=e.clientX+14,targetY=e.clientY-56;
-   mascot.style.left=targetX+'px';mascot.style.top=targetY+'px';
-   mascot.style.setProperty('--bh-tilt',Math.max(-12,Math.min(12,dx*.45))+'deg');
+   const dx=e.clientX-lastX;lastX=e.clientX;lastY=e.clientY;
+   mascot.style.left=(e.clientX+14)+'px';mascot.style.top=(e.clientY-56)+'px';
    mascot.style.transform='rotate('+Math.max(-12,Math.min(12,dx*.45))+'deg)';
-   clearTimeout(moveTimer);
-   moveTimer=setTimeout(()=>{mascot.style.transform='';},180);
+   clearTimeout(moveTimer);moveTimer=setTimeout(()=>{mascot.style.transform='';},180);
   },{passive:true});
-  // Mascot never captures clicks after the first jump, so controls remain usable.
  })();
 
 $('sendChat').addEventListener('click',sendChat);$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
