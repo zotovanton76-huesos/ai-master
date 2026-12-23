@@ -166,7 +166,7 @@ $('doLogin').addEventListener('click',()=>auth('login'));$('doRegister').addEven
 
 function buildReferenceLayout(){
  const main=document.querySelector('main.wrap'); if(!main||main.dataset.referenceLayout)return; main.dataset.referenceLayout='1';
- const hero=main.querySelector('.hero'), banner=hero?.querySelector('.banner'), profile=$('profile'), news=$('news'), assistant=$('assistant'), team=$('team');
+ const hero=main.querySelector('.hero'), banner=hero?.querySelector('.banner'), profile=$('profile'), news=$('news'), assistant=$('assistant'), authBox=assistant?.nextElementSibling, team=$('team');
  const shell=document.createElement('div');shell.className='portal-shell';
  const left=document.createElement('aside');left.className='portal-left';
  left.innerHTML='<div class="portal-sidecard"><div class="brand"><span class="logo">⚔</span>Toha<span style="color:#ff5967">Dota2</span></div><button class="steam" id="steamSide" style="width:100%">Войти через Steam</button><p class="muted" style="margin:9px 0 0">Подключи профиль и открой личную статистику.</p></div><div class="portal-sidecard"><h3>НАВИГАЦИЯ</h3><div class="portal-menu"><a href="#profile">◈ Моя статистика</a><a href="#assistant">✦ AI-тренер</a><a href="#heroes">⚔ Все герои</a><a href="#news">🔥 Новости</a><a href="#team">♜ Найти тиммейтов</a><a href="#builds">▣ Сборки предметов</a></div></div><div class="portal-sidecard"><h3>ТВОЙ ПРОГРЕСС</h3><p class="muted">Войди через Steam, чтобы отслеживать матчи, рейтинг и любимых героев.</p></div>';
@@ -180,6 +180,7 @@ function buildReferenceLayout(){
  const features=main.querySelector('.section:not(#heroes):not(#assistant):not(#team)');
  if(features)center.append(features);
  if(assistant)center.append(assistant);
+ if(authBox && authBox!==team)center.append(authBox);
  const heroesSection=$('heroes')?.closest('.section');if(heroesSection)center.append(heroesSection);
  const guides=[...main.querySelectorAll('.section')].find(s=>s.querySelector('.guides'));if(guides)center.append(guides);
  const builds=document.createElement('section');builds.className='section';builds.id='builds';builds.innerHTML='<div class="sectionhead"><div><div class="tag">АКТУАЛЬНАЯ МЕТА</div><h2>Сборки предметов</h2></div><p>Подбирай предметы под героя, соперников и ход матча.</p></div><div class="grid3"><div class="guide"><h3>Стартовые предметы</h3><p>Начало линии, восстановление и базовые характеристики.</p></div><div class="guide"><h3>Основная сборка</h3><p>Ключевые предметы и тайминги для силы героя.</p></div><div class="guide"><h3>Ситуативные предметы</h3><p>Выбор защиты и урона в зависимости от вражеского драфта.</p></div></div>';
