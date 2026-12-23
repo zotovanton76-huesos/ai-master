@@ -462,6 +462,33 @@ body{background:#070910!important;position:relative;isolation:isolate}
 /* Restore homepage feature cards; preserve the right rail */
 @media(min-width:721px){.portal-shell{grid-template-areas:"left center right" "left heroes right" "left guides right"!important;grid-template-columns:112px minmax(0,1fr) 244px!important}.portal-main .tools-section{display:block!important;width:100%!important;margin:10px 0!important}.portal-main .tools-section .grid3{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}.portal-right .portal-lower-right{display:flex!important;flex-direction:column!important;gap:10px!important;width:100%!important}.portal-right .premium-card,.portal-right .builds-mini{width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important}}
 @media(max-width:720px){.portal-main .tools-section .grid3{grid-template-columns:1fr 1fr!important}}
+
+/* Final alignment pass: compact left rail and even dashboard cards */
+@media(min-width:721px){
+ .portal-shell{
+  grid-template-columns:176px minmax(0,1fr) 250px!important;
+  grid-template-areas:"left center right" ". heroes right" ". guides right"!important;
+  grid-template-rows:auto auto auto!important;
+  column-gap:14px!important;row-gap:7px!important;
+  align-items:start!important;
+ }
+ .portal-left{grid-area:left!important;grid-row:1!important;align-self:start!important;position:sticky!important;top:88px!important;width:100%!important}
+ .portal-main{grid-area:center!important;min-width:0!important}
+ .portal-right{grid-area:right!important;grid-row:1/4!important;min-width:0!important}
+ .portal-mid{align-items:stretch!important;gap:10px!important;margin-top:10px!important}
+ .portal-mid>.statpanel,.portal-mid>#assistant{height:210px!important;min-height:210px!important;margin:0!important;align-self:stretch!important}
+ .portal-mid #assistant{transform:translateY(0)!important}
+ .heroes-preview{margin-top:0!important}
+ .portal-shell>.guide-section{margin-top:-5px!important;padding-top:5px!important}
+ .side-login,.side-nav,.side-plus{width:100%!important;min-width:0!important}
+ .side-login b{white-space:nowrap!important}
+ .side-nav a{white-space:nowrap!important;font-size:11px!important;padding:8px 7px!important;letter-spacing:-.15px}
+ .side-login .steam{padding:8px!important}
+}
+@media(min-width:721px) and (max-width:1050px){
+ .portal-shell{grid-template-columns:155px minmax(0,1fr) 220px!important;column-gap:9px!important}
+ .side-nav a{font-size:10px!important;padding:7px 5px!important}
+}
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
@@ -527,7 +554,7 @@ function buildReferenceLayout(){
  const toolsSection=[...main.querySelectorAll('.section')].find(x=>x.querySelector('.grid3 .feature'));
  const shell=document.createElement('div');shell.className='portal-shell';
  const left=document.createElement('aside');left.className='portal-left';
- left.innerHTML='<div class="side-login"><div class="steam-mark">◉</div><b>Вход через Steam</b><small>Открой больше возможностей</small><button class="steam" id="steamSide">Войти через Steam</button></div><nav class="side-nav"><a class="active" href="#">⌂ Главная</a><a href="#profile">♙ Мой профиль</a><a href="#heroes">♟ Герои</a><a href="#assistant">✿ AI-ассистент</a><a href="#profile">▥ Статистика</a><a href="#news">▤ Новости</a><a href="#team">♧ Поиск тиммейтов</a><a href="#builds">♜ Турниры</a><a href="#builds">⚙ Настройки</a></nav><div class="side-plus"><b>♛ Подписка PLUS</b><p>Больше возможностей для побед!</p><a href="#premium">Узнать больше →</a></div>';
+ left.innerHTML='<div class="side-login"><div class="steam-mark">◉</div><b>Steam</b><small>Подключи аккаунт</small><button class="steam" id="steamSide">Войти</button></div><nav class="side-nav"><a class="active" href="#">⌂ Главная</a><a href="#profile">♙ Профиль</a><a href="#heroes">♟ Герои</a><a href="#assistant">✿ AI-помощник</a><a href="#profile">▥ Статистика</a><a href="#news">▤ Новости</a><a href="#team">♧ Команда</a><a href="#builds">♜ Турниры</a><a href="#builds">⚙ Настройки</a></nav><div class="side-plus"><b>♛ Подписка PLUS</b><p>Больше возможностей для побед!</p><a href="#premium">Узнать больше →</a></div>';
  const center=document.createElement('div');center.className='portal-main';
  const right=document.createElement('aside');right.className='portal-right';
  if(banner)center.append(banner);
