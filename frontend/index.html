@@ -316,6 +316,52 @@ body{
 }
 @media(max-width:460px){.portal-right{display:flex}.portal-main .banner{height:160px;min-height:160px}.banner h1{font-size:29px}}
 
+
+/* Final visual pass: visible Dota 2 wallpaper and hero lineup banner */
+body{
+ background:
+  linear-gradient(180deg,rgba(5,7,13,.80) 0%,rgba(5,7,13,.90) 48%,rgba(5,7,13,.96) 100%),
+  url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react//home/announcements/ti2023.jpg') center top/cover fixed,
+  #070910 !important;
+ background-attachment:fixed !important;
+}
+.portal-main .banner{
+ min-height:365px;
+ background:
+  linear-gradient(90deg,rgba(7,9,16,.98) 0%,rgba(7,9,16,.88) 34%,rgba(7,9,16,.28) 72%,rgba(7,9,16,.12) 100%),
+  url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react//home/announcements/ti2023.jpg') center 42%/cover !important;
+ border:1px solid #a83d58aa;
+ box-shadow:0 22px 65px #000b,0 0 35px #a32a4722;
+}
+.portal-main .banner:before{
+ content:"";
+ position:absolute;inset:0 0 0 auto;width:66%;
+ background-image:
+  url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/shadow_fiend.png'),
+  url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/axe.png'),
+  url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/juggernaut.png'),
+  url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/invoker.png'),
+  url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/pudge.png');
+ background-repeat:no-repeat;
+ background-position:88% center,61% center,39% center,18% center,0% center;
+ background-size:31% 94%,25% 78%,23% 72%,22% 68%,23% 70%;
+ opacity:.92;
+ filter:drop-shadow(0 8px 20px #000);
+ pointer-events:none;
+}
+.portal-main .banner:after{
+ background:linear-gradient(90deg,#070910 0%,#070910c9 35%,#07091038 69%,transparent 100%),linear-gradient(0deg,#070910 0%,transparent 45%);
+}
+.portal-main .bannerin{position:relative;z-index:2;max-width:620px}
+.portal-main .banner h1{font-size:clamp(42px,4.4vw,62px)}
+.side-login .steam,.headright .steam{font-size:13px;font-weight:900}
+.auth-section{display:none!important}
+@media(max-width:760px){
+ body{background-attachment:scroll!important}
+ .portal-main .banner:before{width:100%;opacity:.46;background-size:38% 80%,32% 68%,29% 64%,28% 60%,28% 60%}
+ .portal-main .banner h1{font-size:clamp(34px,9vw,48px)}
+}
+
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
@@ -356,21 +402,19 @@ function renderHeroes(){const q=$('heroSearch').value.toLowerCase().trim(),attr=
 function openHero(h){selectedHero=h;$('modalImg').src=heroImage(h);$('modalImg').onerror=()=>{if(h.icon)$('modalImg').src=HERO_CDN+h.icon};$('modalName').textContent=h.localized_name;$('modalMeta').textContent='Атрибут: '+({str:'Сила',agi:'Ловкость',int:'Интеллект',all:'Универсальный'}[h.primary_attr]||h.primary_attr)+' · '+(h.attack_type==='Ranged'?'Дальний бой':'Ближний бой')+' · '+(h.roles||[]).join(', ');window.tohaPage?.('detail');setLevel('beginner')}
 function setLevel(level){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.level===level));const n=selectedHero.localized_name;const desc=selectedHero.roles.join(', ');const data={beginner:'Объясни '+n+' простыми словами для новичка: роль героя ('+desc+'), что делает каждая способность, как вести себя на линии, какие базовые предметы покупать, что прокачивать и какой простой план игры использовать. Не перегружай терминами.',intermediate:'Сделай подробный гайд среднего уровня по '+n+': сильные и слабые матчапы, против кого герой хорош и плох, как играть линию, ключевые тайминги, варианты прокачки и ситуационные предметы. Объясни выбор.',pro:'Раскрой продвинутые фишки '+n+' для опытного игрока: тонкости механик, комбинации, микромоменты, позиционирование, продвинутые тайминги, взаимодействия с предметами и ошибки на высоком уровне. Отделяй подтверждённые механики от советов.'};$('guideContent').innerHTML='<h3>'+({beginner:'Уровень: новичок',intermediate:'Уровень: средний',pro:'Уровень: профи'}[level])+'</h3><p>'+data[level]+'</p><p class="muted">Это задание можно отправить AI-ассистенту для получения полного гайда. Проверяй актуальность сборок относительно текущего патча.</p><button class="btn" id="askHero">Спросить AI об этом герое →</button>';$('askHero').addEventListener('click',()=>{$('chatMode').value='coach';$('chatInput').value=data[level];window.tohaPage?.('home');$('assistant').scrollIntoView({behavior:'smooth'});$('chatInput').focus()})}
 $('heroSearch').addEventListener('input',renderHeroes);$('heroAttr').addEventListener('change',renderHeroes);document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>selectedHero&&setLevel(b.dataset.level)));
-async function refreshMe(){if(!token)return;try{const r=await fetch(API+'/api/me',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error();const d=await r.json();$('chatStatus').textContent='Вошёл как '+d.email+' · кредитов: '+d.credits}catch(e){localStorage.removeItem('aimaster_token');token=null}}
-async function sendChat(){const q=$('chatInput').value.trim();if(!q)return;if(!token){$('chatStatus').textContent='Сначала войди в аккаунт через блок входа ниже.';return}addBubble(q,'me');$('chatInput').value='';$('sendChat').disabled=true;$('chatStatus').textContent='AI думает...';const style=$('personality').value,role=$('playerRole').value,rank=$('playerRank').value;const stylePrompt={normal:'Общайся спокойно и понятно, можно отвечать на любые вопросы.',doter:'Общайся как опытный игрок Dota 2, используй понятный игровой сленг.',pro:'Общайся как очень опытный дотер, допускается умеренный мат и жёсткий игровой сленг, но оставайся полезным и уважительным.'}[style];const prompt=stylePrompt+' Моя позиция: '+role+'. Мой рейтинг: '+(rank||'не указан')+'. Вопрос: '+q;try{const r=await fetch(API+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({prompt,tool:$('chatMode').value})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Ошибка');addBubble(d.answer||'Пустой ответ');$('chatStatus').textContent='Готово · осталось кредитов: '+d.credits}catch(e){$('chatStatus').textContent='Ошибка: '+e.message}finally{$('sendChat').disabled=false}}
+async function refreshMe(){if(!token)return;try{const r=await fetch(API+'/api/me',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error();const d=await r.json();$('chatStatus').textContent='Вход через Steam · ID '+(d.steam_id||localStorage.getItem('steam_id')||'подключён')+' · кредитов: '+d.credits;$('steamHint').textContent='Steam подключён · ID '+(d.steam_id||localStorage.getItem('steam_id')||'');$('steamBtn').textContent='Steam подключён'}catch(e){localStorage.removeItem('aimaster_token');localStorage.removeItem('steam_id');token=null;$('steamBtn').textContent='Войти через Steam'}}
+async function sendChat(){const q=$('chatInput').value.trim();if(!q)return;if(!token){$('chatStatus').textContent='Сначала войди через Steam слева или сверху.';return}addBubble(q,'me');$('chatInput').value='';$('sendChat').disabled=true;$('chatStatus').textContent='AI думает...';const style=$('personality').value,role=$('playerRole').value,rank=$('playerRank').value;const stylePrompt={normal:'Общайся спокойно и понятно, можно отвечать на любые вопросы.',doter:'Общайся как опытный игрок Dota 2, используй понятный игровой сленг.',pro:'Общайся как очень опытный дотер, допускается умеренный мат и жёсткий игровой сленг, но оставайся полезным и уважительным.'}[style];const prompt=stylePrompt+' Моя позиция: '+role+'. Мой рейтинг: '+(rank||'не указан')+'. Вопрос: '+q;try{const r=await fetch(API+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({prompt,tool:$('chatMode').value})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Ошибка');addBubble(d.answer||'Пустой ответ');$('chatStatus').textContent='Готово · осталось кредитов: '+d.credits}catch(e){$('chatStatus').textContent='Ошибка: '+e.message}finally{$('sendChat').disabled=false}}
 $('sendChat').addEventListener('click',sendChat);$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
 function startSteamLogin(){window.location.href=API+'/api/auth/steam'}
 $('steamBtn')?.addEventListener('click',startSteamLogin);
 $('steamSide')?.addEventListener('click',startSteamLogin);
-(function consumeSteamLogin(){const u=new URL(location.href),t=u.searchParams.get('steam_token'),sid=u.searchParams.get('steam_id');if(t){token=t;localStorage.setItem('aimaster_token',t);u.searchParams.delete('steam_token');u.searchParams.delete('steam_id');history.replaceState({},'',u.pathname+u.hash);$('steamHint').textContent='Steam подключён · ID '+(sid||'');$('chatStatus').textContent='Успешный вход через Steam';refreshMe()}})();
+(function consumeSteamLogin(){const u=new URL(location.href),t=u.searchParams.get('steam_token'),sid=u.searchParams.get('steam_id');if(t){token=t;localStorage.setItem('aimaster_token',t);if(sid)localStorage.setItem('steam_id',sid);u.searchParams.delete('steam_token');u.searchParams.delete('steam_id');history.replaceState({},'',u.pathname+u.hash);$('steamHint').textContent='Steam подключён · ID '+(sid||'');$('chatStatus').textContent='Успешный вход через Steam';$('steamBtn').textContent='Steam подключён';refreshMe()}})();
 $('teamBtn').addEventListener('click',()=>{$('chatStatus').textContent='Профили и подбор игроков будут подключены после добавления базы игроков.';$('assistant').scrollIntoView({behavior:'smooth'})});
-const authBox=document.createElement('section');authBox.className='section';authBox.innerHTML='<div class="panel"><div class="paneltitle"><h3>Вход в TohaDota2 AI</h3><span class="muted">Аккаунт сайта</span></div><div class="grid3"><input class="search" id="authEmail" type="email" placeholder="Email"><input class="search" id="authPassword" type="password" placeholder="Пароль (от 10 символов)"><div style="display:flex;gap:8px"><button class="btn" id="doLogin">Войти</button><button class="btn ghost" id="doRegister">Регистрация</button></div></div><div class="muted" id="authStatus" style="margin-top:8px"></div><button class="btn ghost" id="doLogout" style="margin-top:10px">Выйти</button></div>';$('assistant').after(authBox);
-async function auth(mode){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password){$('authStatus').textContent='Укажи email и пароль.';return}try{const r=await fetch(API+'/api/'+mode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})}),d=await r.json();if(!r.ok)throw Error(d.detail||'Ошибка входа');token=d.token;localStorage.setItem('aimaster_token',token);$('authStatus').textContent='Успешный вход · '+d.email+' · кредитов: '+d.credits;refreshMe()}catch(e){$('authStatus').textContent='Ошибка: '+e.message}}
-$('doLogin').addEventListener('click',()=>auth('login'));$('doRegister').addEventListener('click',()=>auth('register'));$('doLogout').addEventListener('click',()=>{token=null;localStorage.removeItem('aimaster_token');$('authStatus').textContent='Ты вышел из аккаунта.';$('chatStatus').textContent='Войди, чтобы задавать вопросы.'});
+// Вход на сайте доступен только через Steam OpenID.
 
 function buildReferenceLayout(){
  const main=document.querySelector('main.wrap'); if(!main||main.dataset.referenceLayout==='v2')return; main.dataset.referenceLayout='v2';
- const hero=main.querySelector('.hero'), banner=hero?.querySelector('.banner'), profile=$('profile'), news=$('news'), assistant=$('assistant'), authBox=assistant?.nextElementSibling, team=$('team');
+ const hero=main.querySelector('.hero'), banner=hero?.querySelector('.banner'), profile=$('profile'), news=$('news'), assistant=$('assistant'), authBox=null, team=$('team');
  const features=main.querySelector('.section:not(#heroes):not(#assistant):not(#team)');
  const heroesSection=$('heroes')?.closest('.section');
  const guides=[...main.querySelectorAll('.section')].find(x=>x.querySelector('.guides'));
