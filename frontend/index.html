@@ -126,6 +126,46 @@ footer{margin-top:20px;padding:30px 0;background:#080b12}
 @media(max-width:1180px){.portal-shell{grid-template-columns:190px minmax(0,1fr)}.portal-right{position:static;grid-column:2;display:grid;grid-template-columns:1fr 1fr}.portal-right #team{grid-column:2}.portal-main .herogrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(max-width:760px){.portal-shell{display:flex;flex-direction:column;padding-top:12px}.portal-left,.portal-right{position:static;width:100%}.portal-left{display:grid;grid-template-columns:1fr 1fr}.portal-left .portal-sidecard:first-child{grid-column:1/-1}.portal-right{display:flex}.portal-main{width:100%}.portal-main .banner{min-height:320px}.portal-main .herogrid{grid-template-columns:repeat(4,minmax(0,1fr))}.portal-main .chatlayout{grid-template-columns:1fr}.portal-main .grid3{grid-template-columns:1fr 1fr}}
 @media(max-width:500px){.portal-left{grid-template-columns:1fr}.portal-main .herogrid{grid-template-columns:repeat(3,minmax(0,1fr))}.portal-main .guides{grid-template-columns:1fr}.portal-main .grid3{grid-template-columns:1fr}}
+
+/* Screenshot-matched TohaDota2 portal layout */
+:root{--bg:#090b12;--line:#252c3c;--red:#e52f43;--purple:#8e55dc}
+body{background:#090b12;font-size:12px}
+header{height:40px;background:#090b12;border-bottom:1px solid #242a39}
+.wrap{width:100%;max-width:none;margin:0}
+.head{padding:0 12px;gap:12px}
+.brand{font-size:15px;gap:7px}.brand .logo{width:29px;height:29px;border-radius:5px;font-size:17px;background:#d92c3c;box-shadow:none}
+.brand-name{color:#f4f4f8;line-height:1.05}.brand-name small{display:block;font-size:8px;font-weight:500;color:#9ca4b4;letter-spacing:0}
+nav{gap:5px;font-size:10px;flex:1;justify-content:center}nav a{padding:10px 9px;border-radius:6px;color:#b8bfce}nav a:after{display:none}nav a:hover,nav a:first-child{background:#4b202d;color:#fff}
+.headright{gap:7px}.pill{font-size:9px;padding:7px 10px}.steam{font-size:10px;padding:7px 12px}
+main.wrap{padding:0 10px 20px}
+.portal-shell{display:grid;grid-template-columns:112px minmax(460px,1fr) 244px;gap:10px;max-width:1600px;margin:0 auto;align-items:start}
+.portal-left{position:sticky;top:48px;display:flex;flex-direction:column;gap:9px;padding-top:9px}
+.side-login,.side-nav,.side-plus{background:linear-gradient(145deg,#171c29,#10141e);border:1px solid #242b3b;border-radius:8px;padding:9px}
+.side-login{text-align:center}.steam-mark{width:34px;height:34px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;background:#27364c;font-size:20px}.side-login b,.side-plus b{display:block;font-size:10px}.side-login small{display:block;color:#8f99ab;font-size:8px;margin:3px 0 8px}.side-login .steam{width:100%;background:#d92d42;padding:6px}
+.side-nav{padding:5px 4px}.side-nav a{display:block;padding:7px 6px;border-radius:5px;color:#aeb6c6;font-size:10px}.side-nav a:hover,.side-nav a.active{background:#632333;color:#fff}
+.side-plus{border-color:#6336a0;background:linear-gradient(145deg,#24183d,#121522)}.side-plus p{font-size:9px;color:#a9a2bc;margin:5px 0}.side-plus a,.premium-card a{display:block;text-align:center;background:#7139b5;border-radius:5px;padding:7px;font-size:9px;font-weight:800}
+.portal-main{min-width:0;padding-top:9px}.portal-right{display:flex;flex-direction:column;gap:9px;padding-top:9px;min-width:0}
+.portal-main .hero{display:block;padding:0;margin:0}.portal-main .banner{min-height:148px;height:148px;border-radius:9px;border:1px solid #3b2938;background:linear-gradient(90deg,#090b12 0%,#10101bd9 38%,#10101b20 100%),url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react//home/announcements/ti2023.jpg') center/cover;box-shadow:none}
+.portal-main .banner:before{width:48%;background:url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/shadow_fiend.png') right center/contain no-repeat;opacity:.92;filter:drop-shadow(0 4px 15px #000)}
+.portal-main .banner:after{background:linear-gradient(90deg,#090b12 0%,#090b1277 50%,transparent 100%)}
+.bannerin{padding:24px 28px;max-width:480px}.eyebrow{font-size:8px;padding:0;border:0;background:none}.banner h1{font-size:36px;line-height:1;margin:7px 0;letter-spacing:-1.5px}.banner p{font-size:10px;margin:5px 0;line-height:1.4}.banner .actions{display:none}
+.portal-mid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.portal-mid .statpanel,.portal-mid #assistant,.portal-right .newsbox,.portal-right #team{margin:0;min-width:0;padding:10px;border-radius:8px;background:linear-gradient(145deg,#171d2a,#10151f);border:1px solid #293244;box-shadow:none}
+.portal-mid .statpanel{min-height:174px}.paneltitle{margin-bottom:8px}.paneltitle h2{font-size:11px}.muted{font-size:9px}.stats{gap:5px}.stat{padding:7px}.stat b{font-size:18px}.stat small{font-size:8px}
+#steamHint{margin:8px 0 0;font-size:9px}
+.portal-main .section{padding:10px 0 0}.portal-main .sectionhead{margin-bottom:8px}.portal-main .sectionhead h2{font-size:14px;margin:0}.portal-main .sectionhead p,.portal-main .sectionhead .tag{display:none}
+.portal-main #heroes{padding-top:10px}.portal-main #heroes .herobar{display:none}.portal-main #heroes .herogrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}.portal-main #heroes .heroitem{aspect-ratio:1.12/1;border-radius:6px}.portal-main #heroes .heroitem span{font-size:8px;padding:12px 2px 3px}
+.portal-main .guides{display:block}.portal-main .guide-section .sectionhead{display:none}.portal-main .guide-section .guides .guide{display:none}.portal-main .guide-section{padding-top:9px}
+.portal-main .auth-section{padding-top:10px}.portal-main .auth-section .panel{padding:10px}
+.portal-main #assistant{padding:10px}.portal-main #assistant .sectionhead{display:none}.portal-main #assistant .chatlayout{display:block}.portal-main #assistant .chatprefs{display:none}.portal-main #assistant .chatwindow{padding:0;border:0;background:transparent;min-height:150px}.portal-main #assistant .messages{min-height:90px;max-height:110px;overflow:auto}.portal-main #assistant .bubble{font-size:9px;padding:8px}.portal-main #assistant .chatform{gap:5px;margin-top:6px}.portal-main #assistant .chatinput{min-height:34px;padding:7px;font-size:9px}.portal-main #assistant .chatform .btn{padding:7px 10px}.portal-main #assistant .chatstatus{font-size:8px}
+.portal-right .newsbox .newsmini{gap:7px;margin:7px 0}.portal-right .newsmini img{width:76px;height:53px}.portal-right .newsmini b{font-size:9px}.portal-right .newsmini p{font-size:8px;line-height:1.3}.portal-right .newsbox #newsUpdated{font-size:8px}
+.portal-right #team{padding:10px}.portal-right #team .sectionhead{display:flex;margin-bottom:7px}.portal-right #team .sectionhead h2{font-size:12px}.portal-right #team .sectionhead .tag,.portal-right #team .sectionhead p{display:none}.portal-right #team .panel{padding:0;border:0;background:none;box-shadow:none}.portal-right #team .grid3{display:grid;grid-template-columns:1fr 1fr;gap:5px}.portal-right #team .grid3>div:last-child{grid-column:1/-1}.portal-right #team input,.portal-right #team select{width:100%;min-width:0;padding:6px;font-size:9px}.portal-right #team .muted{font-size:8px}.portal-right #team #teamBtn{width:100%;padding:7px;font-size:9px}
+.premium-card{border:1px solid #623b9b;border-radius:8px;padding:11px;background:linear-gradient(135deg,#211638,#111522);box-shadow:inset 0 0 25px #713eb022}.premium-card h3{font-size:11px;margin:0 0 8px}.premium-card p{font-size:8px;color:#c5bdd7;margin:5px 0}.premium-card a{margin-top:9px}
+.builds-mini{display:none}
+footer{display:none}
+@media(max-width:1000px){.portal-shell{grid-template-columns:95px minmax(0,1fr) 210px;gap:7px}.portal-mid{grid-template-columns:1fr}.portal-main #heroes .herogrid{grid-template-columns:repeat(7,minmax(0,1fr))}nav{gap:0}}
+@media(max-width:720px){header{height:auto;min-height:44px}.head{flex-wrap:wrap;padding:6px 10px}.head nav{order:3;overflow:auto;justify-content:flex-start;width:100%}.headright .pill{display:none}.portal-shell{grid-template-columns:1fr}.portal-left{position:static;display:grid;grid-template-columns:1fr 2fr}.side-nav{display:flex;flex-wrap:wrap;gap:2px}.side-nav a{padding:6px}.side-plus{display:none}.portal-right{display:grid;grid-template-columns:1fr 1fr;order:3}.portal-mid{grid-template-columns:1fr 1fr}.portal-main #heroes .herogrid{grid-template-columns:repeat(5,minmax(0,1fr))}.portal-main .banner{height:150px;min-height:150px}}
+@media(max-width:460px){.portal-left{grid-template-columns:1fr}.side-login{display:none}.portal-mid,.portal-right{grid-template-columns:1fr}.bannerin{padding:20px}.banner h1{font-size:29px}}
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
@@ -165,29 +205,32 @@ async function auth(mode){const email=$('authEmail').value.trim(),password=$('au
 $('doLogin').addEventListener('click',()=>auth('login'));$('doRegister').addEventListener('click',()=>auth('register'));$('doLogout').addEventListener('click',()=>{token=null;localStorage.removeItem('aimaster_token');$('authStatus').textContent='Ты вышел из аккаунта.';$('chatStatus').textContent='Войди, чтобы задавать вопросы.'});
 
 function buildReferenceLayout(){
- const main=document.querySelector('main.wrap'); if(!main||main.dataset.referenceLayout)return; main.dataset.referenceLayout='1';
+ const main=document.querySelector('main.wrap'); if(!main||main.dataset.referenceLayout==='v2')return; main.dataset.referenceLayout='v2';
  const hero=main.querySelector('.hero'), banner=hero?.querySelector('.banner'), profile=$('profile'), news=$('news'), assistant=$('assistant'), authBox=assistant?.nextElementSibling, team=$('team');
+ const features=main.querySelector('.section:not(#heroes):not(#assistant):not(#team)');
+ const heroesSection=$('heroes')?.closest('.section');
+ const guides=[...main.querySelectorAll('.section')].find(x=>x.querySelector('.guides'));
  const shell=document.createElement('div');shell.className='portal-shell';
  const left=document.createElement('aside');left.className='portal-left';
- left.innerHTML='<div class="portal-sidecard"><div class="brand"><span class="logo">⚔</span>Toha<span style="color:#ff5967">Dota2</span></div><button class="steam" id="steamSide" style="width:100%">Войти через Steam</button><p class="muted" style="margin:9px 0 0">Подключи профиль и открой личную статистику.</p></div><div class="portal-sidecard"><h3>НАВИГАЦИЯ</h3><div class="portal-menu"><a href="#profile">◈ Моя статистика</a><a href="#assistant">✦ AI-тренер</a><a href="#heroes">⚔ Все герои</a><a href="#news">🔥 Новости</a><a href="#team">♜ Найти тиммейтов</a><a href="#builds">▣ Сборки предметов</a></div></div><div class="portal-sidecard"><h3>ТВОЙ ПРОГРЕСС</h3><p class="muted">Войди через Steam, чтобы отслеживать матчи, рейтинг и любимых героев.</p></div>';
+ left.innerHTML='<div class="side-login"><div class="steam-mark">◉</div><b>Вход через Steam</b><small>Открой больше возможностей</small><button class="steam" id="steamSide">Войти</button></div><nav class="side-nav"><a class="active" href="#">⌂ Главная</a><a href="#profile">♙ Мой профиль</a><a href="#heroes">♟ Герои</a><a href="#assistant">✿ AI-ассистент</a><a href="#profile">▥ Статистика</a><a href="#news">▤ Новости</a><a href="#team">♧ Поиск тиммейтов</a><a href="#builds">♜ Турниры</a><a href="#builds">⚙ Настройки</a></nav><div class="side-plus"><b>♛ Подписка PLUS</b><p>Больше возможностей для побед!</p><a href="#premium">Узнать больше →</a></div>';
  const center=document.createElement('div');center.className='portal-main';
  const right=document.createElement('aside');right.className='portal-right';
- const newsCard=news;const teamSection=team;
  if(banner)center.append(banner);
- if(profile)center.append(profile);
- if(newsCard)right.append(newsCard);
- if(teamSection)right.append(teamSection);
- const features=main.querySelector('.section:not(#heroes):not(#assistant):not(#team)');
- if(features)center.append(features);
- if(assistant)center.append(assistant);
- if(authBox && authBox!==team)center.append(authBox);
- const heroesSection=$('heroes')?.closest('.section');if(heroesSection)center.append(heroesSection);
- const guides=[...main.querySelectorAll('.section')].find(s=>s.querySelector('.guides'));if(guides)center.append(guides);
- const builds=document.createElement('section');builds.className='section';builds.id='builds';builds.innerHTML='<div class="sectionhead"><div><div class="tag">АКТУАЛЬНАЯ МЕТА</div><h2>Сборки предметов</h2></div><p>Подбирай предметы под героя, соперников и ход матча.</p></div><div class="grid3"><div class="guide"><h3>Стартовые предметы</h3><p>Начало линии, восстановление и базовые характеристики.</p></div><div class="guide"><h3>Основная сборка</h3><p>Ключевые предметы и тайминги для силы героя.</p></div><div class="guide"><h3>Ситуативные предметы</h3><p>Выбор защиты и урона в зависимости от вражеского драфта.</p></div></div>';
- center.append(builds);
+ const mid=document.createElement('div');mid.className='portal-mid';
+ if(profile)mid.append(profile);
+ if(assistant){assistant.classList.add('assistant-compact');mid.append(assistant)}
+ center.append(mid);
+ if(heroesSection)center.append(heroesSection);
+ if(guides){guides.classList.add('guide-section');center.append(guides)}
+ if(authBox && authBox!==team){authBox.classList.add('auth-section');center.append(authBox)}
+ if(news)right.append(news);
+ if(team){team.classList.add('team-compact');right.append(team)}
+ const premium=document.createElement('section');premium.id='premium';premium.className='premium-card';premium.innerHTML='<h3>♛ Премиум возможности</h3><p>✓ Персональный AI-анализ матчей</p><p>✓ Персональные рекомендации</p><p>✓ Доступ к закрытым гайдам</p><p>✓ Приоритет в поиске тиммейтов</p><a href="#assistant">Оформить подписку →</a>';right.append(premium);
  shell.append(left,center,right);main.replaceChildren(shell);
- const steamSide=$('steamSide');steamSide?.addEventListener('click',()=>{$('steamBtn')?.click()});
+ $('steamSide')?.addEventListener('click',()=>{$('steamBtn')?.click()});
+ const nav=document.querySelector('header nav');if(nav)nav.innerHTML='<a href="#">⌂ Главная</a><a href="#heroes">♟ Герои</a><a href="#assistant">✿ AI-ассистент</a><a href="#profile">▥ Статистика</a><a href="#news">▤ Новости</a><a href="#team">♧ Поиск тиммейтов</a><a href="#builds">♜ Турниры</a>';
+ const brand=document.querySelector('.brand');if(brand){brand.innerHTML='<span class="logo">⚔</span><span class="brand-name">TohaDota2<small>Твой личный помощник в Dota 2</small></span>'}
+ const builds=document.createElement('section');builds.id='builds';builds.className='builds-mini';builds.innerHTML='<b>Турниры и сборки</b><span>Подбор предметов и игровые события</span>';right.append(builds);
 }
-
 buildReferenceLayout();loadHeroes();loadNews();setInterval(loadNews,15*60*1000);refreshMe();
 </script></body></html>
