@@ -595,6 +595,10 @@ body{
   isolation:auto!important;
 }
 .dota-wallpaper{display:none!important}
+
+/* Active navigation item: purple, never red */
+.side-nav a.active,.side-nav a[aria-current="page"],header nav a.active{background:linear-gradient(100deg,#7026ad,#a855f7)!important;color:#fff!important;border:1px solid #c084fc!important;box-shadow:0 0 18px #a855f755,inset 0 1px #ffffff30!important;text-shadow:0 0 8px #ffffff55!important}
+.side-nav a.active:before{color:#fff!important}
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
