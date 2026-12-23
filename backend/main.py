@@ -36,9 +36,6 @@ def user(auth):
  with conn() as c: u=c.execute("SELECT * FROM users WHERE id=?",(uid,)).fetchone()
  if not u: raise HTTPException(401,"Пользователь не найден")
  return u
-class Credentials(BaseModel):
- email:str=Field(min_length=5,max_length=254)
- password:str=Field(min_length=10,max_length=128)
 class Prompt(BaseModel):
  prompt:str=Field(min_length=2,max_length=10000)
  tool:str=Field(default="assistant",max_length=40)
@@ -95,23 +92,11 @@ async def steam_callback(request:Request):
 def health(): return {"status":"ok","gemini_configured":bool(KEY),"model":MODEL}
 @app.get("/api/plans")
 def plans(): return {"plans":PLANS,"credit_packs":PACKS,"payments_enabled":False}
-@app.post("/api/register")
-def register(x:Credentials):
- uid=secrets.token_urlsafe(18); email=x.email.strip().lower()
- try:
-  with conn() as c: c.execute("INSERT INTO users VALUES(?,?,?,?,?,?)",(uid,email,pw_hash(x.password),"free",PLANS["free"]["monthly_credits"],datetime.now(timezone.utc).isoformat()))
- except sqlite3.IntegrityError: raise HTTPException(409,"Email уже зарегистрирован")
- return {"token":token(uid),"email":email,"plan":"free","credits":PLANS["free"]["monthly_credits"]}
-@app.post("/api/login")
-def login(x:Credentials):
- with conn() as c: u=c.execute("SELECT * FROM users WHERE email=?",(x.email.strip().lower(),)).fetchone()
- if not u: raise HTTPException(401,"Неверный email или пароль")
- salt,digest=u["pw"].split("$",1)
- if not hmac.compare_digest(pw_hash(x.password,salt).split("$",1)[1],digest): raise HTTPException(401,"Неверный email или пароль")
- return {"token":token(u["id"]),"email":u["email"],"plan":u["plan"],"credits":u["credits"]}
 @app.get("/api/me")
 def me(authorization:Optional[str]=Header(None)):
- u=user(authorization); return {"email":u["email"],"plan":u["plan"],"credits":u["credits"]}
+ u=user(authorization)
+ steam_id=u["email"].removeprefix("steam_").removesuffix("@steam.tohadota2.local")
+ return {"steam_id":steam_id,"plan":u["plan"],"credits":u["credits"]}
 @app.post("/api/generate")
 def generate(x:Prompt,authorization:Optional[str]=Header(None)):
  u=user(authorization)
