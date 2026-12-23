@@ -78,7 +78,7 @@ async def steam_callback(request:Request):
    verified=response.read(4096).decode("utf-8","replace")
  except Exception:
   raise HTTPException(502,"Не удалось проверить ответ Steam")
- if "is_valid:true" not in verified.replace("\\r","").replace("\\n",""):
+ if "is_valid:true" not in verified.replace("\r","").replace("\n",""):
   raise HTTPException(401,"Steam не подтвердил авторизацию")
  steam_id=match.group(1); email=f"steam_{steam_id}@steam.tohadota2.local"
  with conn() as c:
