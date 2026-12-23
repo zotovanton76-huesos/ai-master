@@ -459,6 +459,9 @@ body{background:#070910!important;position:relative;isolation:isolate}
  .portal-right .portal-lower-right{width:100%!important}
 }
 
+/* Restore homepage feature cards; preserve the right rail */
+@media(min-width:721px){.portal-shell{grid-template-areas:"left center right" "left heroes right" "left guides right"!important;grid-template-columns:112px minmax(0,1fr) 244px!important}.portal-main .tools-section{display:block!important;width:100%!important;margin:10px 0!important}.portal-main .tools-section .grid3{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}.portal-right .portal-lower-right{display:flex!important;flex-direction:column!important;gap:10px!important;width:100%!important}.portal-right .premium-card,.portal-right .builds-mini{width:100%!important;max-width:100%!important;box-sizing:border-box!important;margin:0!important}}
+@media(max-width:720px){.portal-main .tools-section .grid3{grid-template-columns:1fr 1fr!important}}
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
@@ -521,6 +524,7 @@ function buildReferenceLayout(){
  const hero=main.querySelector('.hero'), banner=hero?.querySelector('.banner'), profile=$('profile'), news=$('news'), assistant=$('assistant'), team=$('team');
  const heroesSection=$('heroes')?.closest('.section');
  const guides=[...main.querySelectorAll('.section')].find(x=>x.querySelector('.guides'));
+ const toolsSection=[...main.querySelectorAll('.section')].find(x=>x.querySelector('.grid3 .feature'));
  const shell=document.createElement('div');shell.className='portal-shell';
  const left=document.createElement('aside');left.className='portal-left';
  left.innerHTML='<div class="side-login"><div class="steam-mark">◉</div><b>Вход через Steam</b><small>Открой больше возможностей</small><button class="steam" id="steamSide">Войти через Steam</button></div><nav class="side-nav"><a class="active" href="#">⌂ Главная</a><a href="#profile">♙ Мой профиль</a><a href="#heroes">♟ Герои</a><a href="#assistant">✿ AI-ассистент</a><a href="#profile">▥ Статистика</a><a href="#news">▤ Новости</a><a href="#team">♧ Поиск тиммейтов</a><a href="#builds">♜ Турниры</a><a href="#builds">⚙ Настройки</a></nav><div class="side-plus"><b>♛ Подписка PLUS</b><p>Больше возможностей для побед!</p><a href="#premium">Узнать больше →</a></div>';
@@ -531,12 +535,14 @@ function buildReferenceLayout(){
  if(profile)mid.append(profile);
  if(assistant){assistant.classList.add('assistant-compact');mid.append(assistant)}
  center.append(mid);
+ if(toolsSection){toolsSection.classList.add('tools-section');center.append(toolsSection)}
  if(heroesSection)center.append(heroesSection);
  if(news)right.append(news);
  if(team){team.classList.add('team-compact');right.append(team)}
  const preview=document.createElement('section');preview.id='heroesPreview';preview.className='heroes-preview';
  preview.innerHTML='<div class="preview-head"><div><h2>⭐ Герои Dota 2</h2><span>Популярные герои</span></div><button class="preview-link" id="openAllHeroes">Посмотреть всех героев →</button></div><div class="preview-grid" id="previewHeroGrid"></div>';
  // Premium and the small tournaments panel belong in the right sidebar, below news and teammates.
+ const lower=document.createElement('aside');lower.className='portal-lower-right';
  const premium=document.createElement('section');premium.id='premium';premium.className='premium-card';premium.innerHTML='<h3>♛ Премиум возможности</h3><p>✓ Персональный AI-анализ матчей</p><p>✓ Персональные рекомендации</p><p>✓ Доступ к закрытым гайдам</p><p>✓ Приоритет в поиске тиммейтов</p><a href="#assistant">Оформить подписку →</a>';lower.append(premium);
  
  const builds=document.createElement('section');builds.id='builds';builds.className='builds-mini';builds.innerHTML='<b>Турниры и сборки</b><span>Подбор предметов и игровые события</span>';lower.append(builds);
@@ -544,7 +550,6 @@ function buildReferenceLayout(){
 
  shell.append(left,center,right,preview);
  if(guides){guides.classList.add('guide-section');shell.append(guides)}
- shell.append(lower);
  main.replaceChildren(shell);
  $('steamSide')?.addEventListener('click',()=>{$('steamBtn')?.click()});
  const nav=document.querySelector('header nav');if(nav)nav.innerHTML='<a href="#">⌂ Главная</a><a href="#heroes">♟ Герои</a><a href="#assistant">✿ AI-ассистент</a><a href="#profile">▥ Статистика</a><a href="#news">▤ Новости</a><a href="#team">♧ Поиск тиммейтов</a><a href="#builds">♜ Турниры</a>';
