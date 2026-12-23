@@ -254,6 +254,68 @@ footer{display:none}
 .portal-left .side-nav a{font-size:10px}
 @media(max-width:1000px){.portal-shell{grid-template-columns:95px minmax(0,1fr) 210px!important}.preview-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
 @media(max-width:720px){.portal-shell{grid-template-columns:1fr!important}.portal-main .banner{height:150px!important}.preview-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.portal-main .guide-section .guides{grid-template-columns:1fr}.portal-main .guide-section .guide:nth-child(n+2){display:none}}
+
+/* Readability, aligned sidebars and full-page Dota atmosphere */
+body{
+  font-size:14px;
+  background:
+    linear-gradient(180deg,rgba(5,7,13,.78),rgba(5,7,13,.91)),
+    url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react//home/announcements/ti2023.jpg') center top/cover fixed,
+    #080a10;
+}
+.portal-shell{grid-template-columns:150px minmax(460px,1fr) 270px;gap:12px;align-items:start}
+.portal-left{width:auto;top:50px}
+.portal-right{width:270px;top:50px;gap:10px}
+.side-login,.side-nav,.side-plus{padding:11px}
+.side-login b,.side-plus b{font-size:12px}
+.side-login small,.side-plus p{font-size:10px}
+.side-nav a{font-size:12px;padding:9px 8px}
+.portal-right .newsbox,.portal-right #team{width:100%;margin:0}
+.portal-right .newsbox{padding:13px}
+.portal-right .newsbox .paneltitle h2{font-size:14px}
+.portal-right .newsmini{align-items:flex-start;padding:5px;gap:9px}
+.portal-right .newsmini img{width:86px;height:62px;flex:0 0 86px;object-fit:cover}
+.portal-right .newsmini b{font-size:11px;line-height:1.35}
+.portal-right .newsmini p{font-size:10px;line-height:1.45}
+.portal-right .newsbox #newsUpdated{font-size:9px;line-height:1.4}
+.portal-main .banner{
+  height:180px;min-height:180px;
+  background:
+    linear-gradient(90deg,rgba(8,9,16,.96) 0%,rgba(8,9,16,.72) 36%,rgba(8,9,16,.12) 100%),
+    url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react//home/announcements/ti2023.jpg') center 38%/cover;
+  border-color:#814153;box-shadow:0 12px 35px #0009;
+}
+.portal-main .banner:before{
+  width:58%;
+  background-image:
+    url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/shadow_fiend.png'),
+    url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react//home/announcements/ti2023.jpg');
+  background-position:right center,center;
+  background-size:contain,cover;background-repeat:no-repeat;
+  opacity:.95;filter:drop-shadow(0 5px 20px #000);
+}
+.bannerin{padding:25px 30px;max-width:600px}
+.banner h1{font-size:clamp(34px,3.5vw,48px);margin:8px 0;line-height:1.02}
+.banner p{font-size:12px;max-width:470px}
+.portal-mid .paneltitle h2{font-size:13px}
+.portal-mid .stat b{font-size:21px}
+.portal-mid .stat small{font-size:9px}
+.portal-main #assistant .bubble{font-size:11px}
+.portal-main #assistant .chatinput{font-size:11px}
+.portal-main #heroes .sectionhead h2{font-size:16px}
+.side-login .steam{font-size:12px;padding:8px}
+@media(max-width:1000px){
+ .portal-shell{grid-template-columns:125px minmax(0,1fr) 235px}
+ .portal-right{width:auto}
+}
+@media(max-width:720px){
+ .portal-shell{display:flex;flex-direction:column}
+ .portal-left,.portal-main,.portal-right{width:100%}
+ .portal-right{display:grid;grid-template-columns:1fr 1fr}
+ .portal-main .banner{height:170px;min-height:170px}
+}
+@media(max-width:460px){.portal-right{display:flex}.portal-main .banner{height:160px;min-height:160px}.banner h1{font-size:29px}}
+
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
@@ -297,7 +359,10 @@ $('heroSearch').addEventListener('input',renderHeroes);$('heroAttr').addEventLis
 async function refreshMe(){if(!token)return;try{const r=await fetch(API+'/api/me',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error();const d=await r.json();$('chatStatus').textContent='Вошёл как '+d.email+' · кредитов: '+d.credits}catch(e){localStorage.removeItem('aimaster_token');token=null}}
 async function sendChat(){const q=$('chatInput').value.trim();if(!q)return;if(!token){$('chatStatus').textContent='Сначала войди в аккаунт через блок входа ниже.';return}addBubble(q,'me');$('chatInput').value='';$('sendChat').disabled=true;$('chatStatus').textContent='AI думает...';const style=$('personality').value,role=$('playerRole').value,rank=$('playerRank').value;const stylePrompt={normal:'Общайся спокойно и понятно, можно отвечать на любые вопросы.',doter:'Общайся как опытный игрок Dota 2, используй понятный игровой сленг.',pro:'Общайся как очень опытный дотер, допускается умеренный мат и жёсткий игровой сленг, но оставайся полезным и уважительным.'}[style];const prompt=stylePrompt+' Моя позиция: '+role+'. Мой рейтинг: '+(rank||'не указан')+'. Вопрос: '+q;try{const r=await fetch(API+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({prompt,tool:$('chatMode').value})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Ошибка');addBubble(d.answer||'Пустой ответ');$('chatStatus').textContent='Готово · осталось кредитов: '+d.credits}catch(e){$('chatStatus').textContent='Ошибка: '+e.message}finally{$('sendChat').disabled=false}}
 $('sendChat').addEventListener('click',sendChat);$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
-$('steamBtn').addEventListener('click',()=>{$('chatStatus').textContent='Авторизация Steam будет подключена отдельным этапом через Steam OpenID. Сейчас доступен вход в аккаунт TohaDota2 ниже.';$('assistant').scrollIntoView({behavior:'smooth'})});
+function startSteamLogin(){window.location.href=API+'/api/auth/steam'}
+$('steamBtn')?.addEventListener('click',startSteamLogin);
+$('steamSide')?.addEventListener('click',startSteamLogin);
+(function consumeSteamLogin(){const u=new URL(location.href),t=u.searchParams.get('steam_token'),sid=u.searchParams.get('steam_id');if(t){token=t;localStorage.setItem('aimaster_token',t);u.searchParams.delete('steam_token');u.searchParams.delete('steam_id');history.replaceState({},'',u.pathname+u.hash);$('steamHint').textContent='Steam подключён · ID '+(sid||'');$('chatStatus').textContent='Успешный вход через Steam';refreshMe()}})();
 $('teamBtn').addEventListener('click',()=>{$('chatStatus').textContent='Профили и подбор игроков будут подключены после добавления базы игроков.';$('assistant').scrollIntoView({behavior:'smooth'})});
 const authBox=document.createElement('section');authBox.className='section';authBox.innerHTML='<div class="panel"><div class="paneltitle"><h3>Вход в TohaDota2 AI</h3><span class="muted">Аккаунт сайта</span></div><div class="grid3"><input class="search" id="authEmail" type="email" placeholder="Email"><input class="search" id="authPassword" type="password" placeholder="Пароль (от 10 символов)"><div style="display:flex;gap:8px"><button class="btn" id="doLogin">Войти</button><button class="btn ghost" id="doRegister">Регистрация</button></div></div><div class="muted" id="authStatus" style="margin-top:8px"></div><button class="btn ghost" id="doLogout" style="margin-top:10px">Выйти</button></div>';$('assistant').after(authBox);
 async function auth(mode){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password){$('authStatus').textContent='Укажи email и пароль.';return}try{const r=await fetch(API+'/api/'+mode,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})}),d=await r.json();if(!r.ok)throw Error(d.detail||'Ошибка входа');token=d.token;localStorage.setItem('aimaster_token',token);$('authStatus').textContent='Успешный вход · '+d.email+' · кредитов: '+d.credits;refreshMe()}catch(e){$('authStatus').textContent='Ошибка: '+e.message}}
@@ -311,7 +376,7 @@ function buildReferenceLayout(){
  const guides=[...main.querySelectorAll('.section')].find(x=>x.querySelector('.guides'));
  const shell=document.createElement('div');shell.className='portal-shell';
  const left=document.createElement('aside');left.className='portal-left';
- left.innerHTML='<div class="side-login"><div class="steam-mark">◉</div><b>Вход через Steam</b><small>Открой больше возможностей</small><button class="steam" id="steamSide">Войти</button></div><nav class="side-nav"><a class="active" href="#">⌂ Главная</a><a href="#profile">♙ Мой профиль</a><a href="#heroes">♟ Герои</a><a href="#assistant">✿ AI-ассистент</a><a href="#profile">▥ Статистика</a><a href="#news">▤ Новости</a><a href="#team">♧ Поиск тиммейтов</a><a href="#builds">♜ Турниры</a><a href="#builds">⚙ Настройки</a></nav><div class="side-plus"><b>♛ Подписка PLUS</b><p>Больше возможностей для побед!</p><a href="#premium">Узнать больше →</a></div>';
+ left.innerHTML='<div class="side-login"><div class="steam-mark">◉</div><b>Вход через Steam</b><small>Открой больше возможностей</small><button class="steam" id="steamSide">Войти через Steam</button></div><nav class="side-nav"><a class="active" href="#">⌂ Главная</a><a href="#profile">♙ Мой профиль</a><a href="#heroes">♟ Герои</a><a href="#assistant">✿ AI-ассистент</a><a href="#profile">▥ Статистика</a><a href="#news">▤ Новости</a><a href="#team">♧ Поиск тиммейтов</a><a href="#builds">♜ Турниры</a><a href="#builds">⚙ Настройки</a></nav><div class="side-plus"><b>♛ Подписка PLUS</b><p>Больше возможностей для побед!</p><a href="#premium">Узнать больше →</a></div>';
  const center=document.createElement('div');center.className='portal-main';
  const right=document.createElement('aside');right.className='portal-right';
  if(banner)center.append(banner);
