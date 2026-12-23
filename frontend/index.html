@@ -633,10 +633,10 @@ nav a.active:hover{background:linear-gradient(105deg,#6b21a8,#a855f7)!important;
 #bountyCompanion:hover{filter:drop-shadow(0 0 16px #a855f7);animation:bh-wiggle .42s ease-in-out infinite}
 #bountyCompanion.is-launched{position:fixed;left:0;top:0;right:auto;bottom:auto;width:118px;height:118px;z-index:1000;pointer-events:none;animation:none;transition:left .09s linear,top .09s linear;filter:drop-shadow(0 7px 12px #000c)}
 #bountyCompanion.is-launched .bh-hint{display:none}
-#bountyCompanion.is-launched img{mix-blend-mode:multiply;transition:transform .12s ease}
+#bountyCompanion.is-launched img{mix-blend-mode:normal;transition:transform .12s ease}#bountyCompanion.is-running img{animation:bh-run .22s ease-in-out infinite}#bountyCompanion.is-jumping img{animation:bh-air .62s ease-in-out}#bountyCompanion.is-fallen img{animation:bh-fall .85s ease-in-out}
 @keyframes bh-sleep{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(5px)}}
 @keyframes bh-wiggle{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-5px)}}
-@keyframes bh-run{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-9px) rotate(5deg)}}
+@keyframes bh-run{0%,100%{transform:translateY(0) rotate(-5deg) scaleX(var(--bh-dir,1))}50%{transform:translateY(-9px) rotate(5deg) scaleX(var(--bh-dir,1))}}@keyframes bh-air{0%{transform:translateY(0) rotate(0)}45%{transform:translateY(-22px) rotate(18deg)}100%{transform:translateY(0) rotate(0)}}@keyframes bh-fall{0%,100%{transform:rotate(0)}25%{transform:rotate(80deg) translateY(12px)}60%{transform:rotate(95deg) translateY(16px)}}
 @media(max-width:720px){#bountyCompanion{width:138px;height:138px;top:-94px;right:8px}#bountyCompanion .bh-hint{right:82px;top:0}.portal-main #assistant .messages{padding-top:52px!important}#bountyCompanion.is-launched{width:96px;height:96px}}
 
 </style></head>
@@ -689,50 +689,58 @@ $('heroSearch').addEventListener('input',renderHeroes);$('heroAttr').addEventLis
 async function refreshMe(){if(!token)return;try{const r=await fetch(API+'/api/me',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error();const d=await r.json();$('chatStatus').textContent='Вход через Steam · ID '+(d.steam_id||localStorage.getItem('steam_id')||'подключён')+' · кредитов: '+d.credits;$('steamHint').textContent='Steam подключён · ID '+(d.steam_id||localStorage.getItem('steam_id')||'');$('steamBtn').textContent='Steam подключён'}catch(e){localStorage.removeItem('aimaster_token');localStorage.removeItem('steam_id');token=null;$('steamBtn').textContent='Войти через Steam'}}
 async function sendChat(){const q=$('chatInput').value.trim();if(!q)return;if(!token){$('chatStatus').textContent='Сначала войди через Steam слева или сверху.';return}addBubble(q,'me');$('chatInput').value='';$('sendChat').disabled=true;$('chatStatus').textContent='AI думает...';const style=$('personality').value,role=$('playerRole').value,rank=$('playerRank').value;const stylePrompt={normal:'Общайся спокойно и понятно, можно отвечать на любые вопросы.',doter:'Общайся как опытный игрок Dota 2, используй понятный игровой сленг.',pro:'Общайся как очень опытный дотер, допускается умеренный мат и жёсткий игровой сленг, но оставайся полезным и уважительным.'}[style];const prompt=stylePrompt+' Моя позиция: '+role+'. Мой рейтинг: '+(rank||'не указан')+'. Вопрос: '+q;try{const r=await fetch(API+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({prompt,tool:$('chatMode').value})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Ошибка');addBubble(d.answer||'Пустой ответ');$('chatStatus').textContent='Готово · осталось кредитов: '+d.credits}catch(e){$('chatStatus').textContent='Ошибка: '+e.message}finally{$('sendChat').disabled=false}}
 
- // Bounty Hunter companion: animated sprite, jumps between page blocks, falls and recovers.
+ Bounty Hunter companion: running, jumping, falling and recovering.
  (function bountyHunterCompanion(){
   const mascot=$('bountyCompanion'),img=$('bountyCompanionImg'),input=$('chatInput');
   if(!mascot||!img||!input)return;
-  img.onerror=()=>{img.onerror=null;img.src='https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/bounty_hunter.png';};
-  let launched=false,lastX=0,lastY=0,lastMove=0,frame=0,fallLock=false,lastHop=0;
+  const sources=['https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/bounty_hunter.png'];
+  let sourceIndex=0;
+  img.onerror=()=>{sourceIndex++;if(sourceIndex<sources.length)img.src=sources[sourceIndex];};
+  let launched=false,raf=0,lastX=0,lastY=0,lastMove=0,lastHop=0,fallLock=false,runTimer=0;
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  function jump(dx,dy){
+  function jumpTo(x,y){
    if(fallLock)return;
-   const x=parseFloat(mascot.style.left)||0,y=parseFloat(mascot.style.top)||0;
-   mascot.animate([{transform:'rotate(0) scale(1)'},{left:clamp(x+dx,4,innerWidth-120)+'px',top:clamp(y+dy-78,4,innerHeight-120)+'px',transform:'rotate(14deg) scale(1.08)',offset:.55},{left:clamp(x+dx,4,innerWidth-120)+'px',top:clamp(y+dy,4,innerHeight-120)+'px',transform:'rotate(-8deg) scale(.94)'},{transform:'rotate(0) scale(1)'}],{duration:620,easing:'cubic-bezier(.2,.8,.25,1)'});
+   mascot.classList.remove('is-running');mascot.classList.add('is-jumping');
+   mascot.style.left=clamp(x,4,innerWidth-mascot.offsetWidth-4)+'px';
+   mascot.style.top=clamp(y,4,innerHeight-mascot.offsetHeight-4)+'px';
+   setTimeout(()=>mascot.classList.remove('is-jumping'),640);
   }
   function stumble(){
    if(fallLock)return;fallLock=true;
-   const a=mascot.animate([{transform:'rotate(0) translateY(0)'},{transform:'rotate(70deg) translateY(18px)',offset:.3},{transform:'rotate(105deg) translateY(28px)',offset:.55},{transform:'rotate(80deg) translateY(28px)',offset:.8},{transform:'rotate(0) translateY(0)'}],{duration:1150,easing:'ease-in-out'});
-   a.onfinish=()=>{fallLock=false;mascot.style.transform='none';};
+   mascot.classList.remove('is-running','is-jumping');mascot.classList.add('is-fallen');
+   setTimeout(()=>{mascot.classList.remove('is-fallen');fallLock=false;},900);
   }
   mascot.addEventListener('click',()=>{
    if(launched)return;launched=true;
-   const from=mascot.getBoundingClientRect(),to=input.getBoundingClientRect(),ex=to.left+to.width*.72-59,ey=to.top-102;
+   const from=mascot.getBoundingClientRect(),to=input.getBoundingClientRect();
    mascot.classList.add('is-launched');mascot.style.left=from.left+'px';mascot.style.top=from.top+'px';
-   const a=mascot.animate([{left:from.left+'px',top:from.top+'px',transform:'scale(1)'},{left:(from.left+(ex-from.left)*.5)+'px',top:(from.top+(ey-from.top)*.5-105)+'px',transform:'scale(1.12) rotate(14deg)',offset:.5},{left:ex+'px',top:(ey-10)+'px',transform:'scale(.9) rotate(-9deg)',offset:.86},{left:ex+'px',top:ey+'px',transform:'scale(1)'}],{duration:1050,easing:'cubic-bezier(.2,.8,.25,1)',fill:'forwards'});
-   a.onfinish=()=>{mascot.style.left=ex+'px';mascot.style.top=ey+'px';a.cancel();mascot.style.transform='none';};
+   const ex=to.left+to.width*.72-mascot.offsetWidth/2,ey=to.top-mascot.offsetHeight+10;
+   const anim=mascot.animate([{left:from.left+'px',top:from.top+'px',transform:'scale(1)'},{left:(from.left+ex)/2+'px',top:(from.top+ey)/2-100+'px',transform:'scale(1.12) rotate(16deg)',offset:.55},{left:ex+'px',top:ey+'px',transform:'scale(1)'}],{duration:1050,easing:'cubic-bezier(.2,.8,.25,1)'});
+   anim.onfinish=()=>{mascot.style.left=ex+'px';mascot.style.top=ey+'px';mascot.classList.add('is-running');};
   });
   document.addEventListener('mousemove',e=>{
    if(!launched||fallLock)return;
-   if(frame)cancelAnimationFrame(frame);
-   frame=requestAnimationFrame(()=>{
-    const now=performance.now(),dx=e.clientX-lastX,dy=e.clientY-lastY,speed=Math.hypot(dx,dy),w=mascot.offsetWidth,h=mascot.offsetHeight;
-    const tx=clamp(e.clientX-w*.48,4,innerWidth-w-4),ty=clamp(e.clientY-h*.72,4,innerHeight-h-4),x=parseFloat(mascot.style.left)||tx,y=parseFloat(mascot.style.top)||ty;
-    mascot.style.left=(x+(tx-x)*.34)+'px';mascot.style.top=(y+(ty-y)*.34)+'px';img.style.transform='scaleX('+(dx<0?-1:1)+')';
-    if(speed>48&&now-lastMove>1000&&Math.random()<.16){lastMove=now;stumble();}
-    else if(now-lastHop>1700&&speed>14&&Math.random()<.14){lastHop=now;jump(clamp(dx*.5,-55,55),clamp(dy*.4,-35,35));}
+   if(raf)cancelAnimationFrame(raf);
+   raf=requestAnimationFrame(()=>{
+    const dx=e.clientX-lastX,dy=e.clientY-lastY,speed=Math.hypot(dx,dy),w=mascot.offsetWidth,h=mascot.offsetHeight;
+    const tx=clamp(e.clientX-w*.48,4,innerWidth-w-4),ty=clamp(e.clientY-h*.72,4,innerHeight-h-4);
+    const x=parseFloat(mascot.style.left)||tx,y=parseFloat(mascot.style.top)||ty;
+    mascot.style.left=(x+(tx-x)*.27)+'px';mascot.style.top=(y+(ty-y)*.27)+'px';
+    if(Math.abs(dx)>1)mascot.style.setProperty('--bh-dir',dx<0?-1:1);
+    if(speed>3){mascot.classList.add('is-running');clearTimeout(runTimer);runTimer=setTimeout(()=>mascot.classList.remove('is-running'),220);}
+    const now=performance.now();
+    if(speed>55&&now-lastMove>1800&&Math.random()<.08){lastMove=now;stumble();}
+    else if(speed>16&&now-lastHop>1500&&Math.random()<.11){lastHop=now;jumpTo(tx,ty-42);}
     lastX=e.clientX;lastY=e.clientY;
    });
   },{passive:true});
   document.addEventListener('click',e=>{
    if(!launched||e.target.closest('#bountyCompanion'))return;
    const r=e.target.getBoundingClientRect(),x=parseFloat(mascot.style.left)||0,y=parseFloat(mascot.style.top)||0;
-   if(r.width&&r.height&&Math.hypot(r.left+r.width/2-x,r.top+r.height/2-y)<360)jump(clamp(r.left+r.width/2-x,-110,110),clamp(r.top+r.height/2-y,-70,70));
+   if(r.width&&r.height&&Math.hypot(r.left+r.width/2-x,r.top+r.height/2-y)<360)jumpTo(r.left+r.width/2-mascot.offsetWidth/2,r.top+r.height/2-mascot.offsetHeight/2);
   },true);
  })();
-
-$('sendChat').addEventListener('click',sendChat);$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
+ $('sendChat').addEventListener('click',sendChat);$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
 function startSteamLogin(){window.location.href=API+'/api/auth/steam'}
 $('steamBtn')?.addEventListener('click',startSteamLogin);
 $('steamSide')?.addEventListener('click',startSteamLogin);
