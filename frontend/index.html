@@ -127,6 +127,40 @@ footer{margin-top:20px;padding:30px 0;background:#080b12}
 @media(max-width:760px){.portal-shell{display:flex;flex-direction:column;padding-top:12px}.portal-left,.portal-right{position:static;width:100%}.portal-left{display:grid;grid-template-columns:1fr 1fr}.portal-left .portal-sidecard:first-child{grid-column:1/-1}.portal-right{display:flex}.portal-main{width:100%}.portal-main .banner{min-height:320px}.portal-main .herogrid{grid-template-columns:repeat(4,minmax(0,1fr))}.portal-main .chatlayout{grid-template-columns:1fr}.portal-main .grid3{grid-template-columns:1fr 1fr}}
 @media(max-width:500px){.portal-left{grid-template-columns:1fr}.portal-main .herogrid{grid-template-columns:repeat(3,minmax(0,1fr))}.portal-main .guides{grid-template-columns:1fr}.portal-main .grid3{grid-template-columns:1fr}}
 
+
+/* Final fixes from desktop screenshot */
+.portal-left .side-nav{
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr);
+  justify-content:stretch;
+  align-items:stretch;
+  gap:3px;
+  width:100%;
+  min-width:0;
+  overflow:hidden;
+}
+.portal-left .side-nav a{
+  display:block;
+  width:100%;
+  min-width:0;
+  white-space:normal;
+  line-height:1.25;
+  padding:7px 6px;
+  overflow-wrap:anywhere;
+}
+.portal-left{min-width:0;width:112px}
+.portal-left .side-login,.portal-left .side-nav,.portal-left .side-plus{width:100%;min-width:0}
+.portal-shell{grid-template-columns:112px minmax(0,1fr) 244px}
+.portal-main .banner:before{
+  background-image:var(--sf-image,url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/shadow_fiend.png')) !important;
+  background-position:right center;
+  background-size:contain;
+  background-repeat:no-repeat;
+  opacity:.96;
+}
+@media(max-width:1180px){.portal-shell{grid-template-columns:112px minmax(0,1fr) 244px}}
+@media(max-width:900px){.portal-shell{grid-template-columns:100px minmax(0,1fr)}.portal-right{grid-column:2}}
+
 /* Screenshot-matched TohaDota2 portal layout */
 :root{--bg:#090b12;--line:#252c3c;--red:#e52f43;--purple:#8e55dc}
 body{background:#090b12;font-size:12px}
@@ -190,7 +224,7 @@ let heroes=[],selectedHero=null,token=localStorage.getItem('aimaster_token');
 const $=id=>document.getElementById(id);
 function addBubble(text,who='ai'){const d=document.createElement('div');d.className='bubble'+(who==='me'?' me':'');d.textContent=text;$('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight}
 async function loadNews(){try{const r=await fetch('https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=570&count=5&maxlength=220');if(!r.ok)throw Error();const d=await r.json(),items=d.appnews?.newsitems||[];const box=$('news');const old=box.querySelectorAll('.newsmini.live');old.forEach(x=>x.remove());items.slice(0,3).forEach(n=>{const row=document.createElement('a');row.className='newsmini live';row.href=n.url;row.target='_blank';row.rel='noopener';row.style.marginTop='10px';const img=document.createElement('img');img.src='https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react//home/announcements/ti2023.jpg';img.alt='Dota 2';const body=document.createElement('div');const title=document.createElement('b');title.textContent=n.title;const desc=document.createElement('p');desc.textContent=(n.contents||'').replace(/<[^>]*>/g,' ').slice(0,110)||'Официальная новость Dota 2';body.append(title,desc);row.append(img,body);box.insertBefore(row,$('newsUpdated'))});$('newsUpdated').textContent=items.length?'Официальная лента Steam · обновлено '+new Date().toLocaleTimeString('ru-RU'):'Официальные новости доступны на сайте Dota 2'}catch(e){$('newsUpdated').textContent='Открой официальную ленту новостей Dota 2 — обновления публикуются на стороне Valve.'}}
-async function loadHeroes(){try{const r=await fetch('https://api.opendota.com/api/heroStats');if(!r.ok)throw Error();heroes=await r.json();renderHeroes()}catch(e){$('heroGrid').innerHTML='<div class="empty">Не удалось загрузить каталог. Проверь подключение к интернету и обнови страницу.</div>';$('heroCount').textContent='Ошибка загрузки'}}
+async function loadHeroes(){try{const r=await fetch('https://api.opendota.com/api/heroStats');if(!r.ok)throw Error();heroes=await r.json();const sf=heroes.find(h=>h.name==='npc_dota_hero_nevermore'||h.localized_name==='Shadow Fiend');if(sf?.img)document.querySelector('.portal-main .banner')?.style.setProperty('--sf-image','url("'+HERO_CDN+sf.img+'")');renderHeroes()}catch(e){$('heroGrid').innerHTML='<div class="empty">Не удалось загрузить каталог. Проверь подключение к интернету и обнови страницу.</div>';$('heroCount').textContent='Ошибка загрузки'}}
 function renderHeroes(){const q=$('heroSearch').value.toLowerCase().trim(),attr=$('heroAttr').value;const list=heroes.filter(h=>(h.localized_name.toLowerCase().includes(q)||h.name.toLowerCase().includes(q))&&(attr==='all'||(attr==='universal'?h.primary_attr==='all':h.primary_attr===attr)));$('heroCount').textContent=list.length+' героев';$('heroGrid').innerHTML='';list.forEach(h=>{const b=document.createElement('button');b.className='heroitem';const img=document.createElement('img');img.loading='lazy';img.alt=h.localized_name;img.src=heroImage(h);img.onerror=()=>{if(h.icon){img.src=HERO_CDN+h.icon}else{img.onerror=null;img.alt=h.localized_name+' — изображение недоступно'}};const s=document.createElement('span');s.textContent=h.localized_name;b.append(img,s);b.addEventListener('click',()=>openHero(h));$('heroGrid').append(b)})}
 function openHero(h){selectedHero=h;$('modalImg').src=heroImage(h);$('modalImg').onerror=()=>{if(h.icon)$('modalImg').src=HERO_CDN+h.icon};$('modalName').textContent=h.localized_name;$('modalMeta').textContent='Атрибут: '+({str:'Сила',agi:'Ловкость',int:'Интеллект',all:'Универсальный'}[h.primary_attr]||h.primary_attr)+' · '+(h.attack_type==='Ranged'?'Дальний бой':'Ближний бой')+' · '+(h.roles||[]).join(', ');$('heroModal').classList.add('open');setLevel('beginner')}
 function setLevel(level){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.level===level));const n=selectedHero.localized_name;const desc=selectedHero.roles.join(', ');const data={beginner:'Объясни '+n+' простыми словами для новичка: роль героя ('+desc+'), что делает каждая способность, как вести себя на линии, какие базовые предметы покупать, что прокачивать и какой простой план игры использовать. Не перегружай терминами.',intermediate:'Сделай подробный гайд среднего уровня по '+n+': сильные и слабые матчапы, против кого герой хорош и плох, как играть линию, ключевые тайминги, варианты прокачки и ситуационные предметы. Объясни выбор.',pro:'Раскрой продвинутые фишки '+n+' для опытного игрока: тонкости механик, комбинации, микромоменты, позиционирование, продвинутые тайминги, взаимодействия с предметами и ошибки на высоком уровне. Отделяй подтверждённые механики от советов.'};$('guideContent').innerHTML='<h3>'+({beginner:'Уровень: новичок',intermediate:'Уровень: средний',pro:'Уровень: профи'}[level])+'</h3><p>'+data[level]+'</p><p class="muted">Это задание можно отправить AI-ассистенту для получения полного гайда. Проверяй актуальность сборок относительно текущего патча.</p><button class="btn" id="askHero">Спросить AI об этом герое →</button>';$('askHero').addEventListener('click',()=>{$('chatMode').value='coach';$('chatInput').value=data[level];$('heroModal').classList.remove('open');$('assistant').scrollIntoView({behavior:'smooth'});$('chatInput').focus()})}
