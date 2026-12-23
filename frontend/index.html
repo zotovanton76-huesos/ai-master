@@ -365,8 +365,9 @@ body{
 
 /* TohaDota2 final composition: top banner + centered dashboard + full-width hero rail */
 body{background:#070910!important;position:relative;isolation:isolate}
-.dota-wallpaper{position:fixed;inset:0;z-index:-1;display:block;overflow:hidden;pointer-events:none;opacity:.48;filter:blur(2px) saturate(1.12);background-image:url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/international2020/musicpack_keyart.png');background-position:center 24%;background-size:cover;background-repeat:no-repeat;transform:scale(1.025)}
-.dota-wallpaper:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#07091075 0%,#070910a8 48%,#070910ed 100%),linear-gradient(90deg,#070910b8 0%,#07091035 48%,#070910b8 100%)}
+.dota-wallpaper{position:fixed;inset:0;z-index:0!important;display:block;overflow:hidden;pointer-events:none;opacity:1;filter:blur(1.5px) saturate(1.12);background-image:url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react//home/announcements/ti2023.jpg');background-position:center 35%;background-size:cover;background-repeat:no-repeat;transform:scale(1.025)}
+body>*:not(.dota-wallpaper){position:relative;z-index:1}
+.dota-wallpaper:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#07091055 0%,#07091088 48%,#070910d9 100%),linear-gradient(90deg,#070910a8 0%,#07091022 48%,#070910a8 100%)}
 .dota-wallpaper img{display:none!important}
 .portal-shell{display:grid!important;grid-template-columns:112px minmax(0,1fr) 244px!important;grid-template-areas:"left center right" "left heroes right" "left guides right"!important;gap:9px 10px!important;align-items:start!important}
 .portal-left{grid-area:left!important;grid-row:1/4!important;position:sticky;top:48px}
