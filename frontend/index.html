@@ -13,6 +13,51 @@ header{height:72px;position:sticky;top:0;z-index:20;background:#0b0d13ed;backdro
 footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:10px}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .modal{position:fixed;inset:0;background:#05070bdc;backdrop-filter:blur(8px);z-index:50;display:none;align-items:center;justify-content:center;padding:18px}.modal.open{display:flex}.modalbox{width:min(800px,100%);max-height:90vh;overflow:auto;background:#121824;border:1px solid #3a465d;border-radius:15px;box-shadow:0 25px 100px #000b}.modalhead{display:flex;gap:18px;padding:20px;border-bottom:1px solid var(--line)}.modalhead img{width:170px;height:100px;object-fit:cover;border-radius:9px}.modalhead h2{margin:3px 0;font-size:24px}.close{margin-left:auto;align-self:flex-start;background:#ffffff12;border:1px solid #ffffff22;color:white;border-radius:7px;padding:7px 11px}.tabs{display:flex;gap:7px;padding:14px 20px 0}.tab{background:#202a3a;border:1px solid #344157;color:#cbd4e3;border-radius:7px;padding:9px 14px;font-size:11px}.tab.active{background:#6c293b;border-color:#e64b5d;color:white}.guidecontent{padding:18px 20px 22px;color:#d5dbe7;font-size:13px;line-height:1.75}.guidecontent h3{color:white;margin:0 0 8px}
 @media(max-width:1100px){nav{gap:12px}.herogrid{grid-template-columns:repeat(7,minmax(0,1fr))}}@media(max-width:780px){nav{display:none}.hero{grid-template-columns:1fr}.rightgrid{grid-template-columns:1fr 1fr;grid-template-rows:auto}.grid3,.guides{grid-template-columns:1fr 1fr}.herogrid{grid-template-columns:repeat(5,minmax(0,1fr))}.chatlayout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(4,1fr)}}@media(max-width:500px){.wrap{width:calc(100% - 22px)}.brand{font-size:16px}.pill{display:none}.bannerin{padding:23px}.banner{min-height:280px}.rightgrid{grid-template-columns:1fr}.grid3,.guides{grid-template-columns:1fr}.herogrid{grid-template-columns:repeat(3,minmax(0,1fr))}.sectionhead{display:block}.sectionhead p{margin-top:7px}.stats{grid-template-columns:repeat(2,1fr)}.chatform{flex-direction:column}.modalhead img{width:110px;height:80px}}
+
+/* TohaDota2 visual refresh */
+:root{--bg:#080a10;--panel:#111722;--line:#293448;--red:#ff4054;--purple:#a66bff}
+body{background:radial-gradient(ellipse at 12% 5%,#a3223b22,transparent 30%),radial-gradient(ellipse at 88% 18%,#6235a522,transparent 32%),#080a10}
+header{background:#080a10e8;border-bottom-color:#ffffff12}
+.logo{border-radius:12px;box-shadow:0 0 28px #f0445266,inset 0 1px #ffffff55}
+.brand{letter-spacing:-.8px}
+nav a{transition:color .2s}
+nav a:hover{color:#ff6473;text-shadow:0 0 14px #ff405466}
+.banner{min-height:350px;border-radius:18px;border-color:#9b334b88;background-image:linear-gradient(90deg,#090b12 0%,#11101ad9 43%,#10111b55 100%),url('https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react//home/announcements/ti2023.jpg');box-shadow:0 18px 60px #0008,inset 0 0 70px #d52c4520}
+.bannerin{padding:38px 34px}
+.banner h1{font-size:clamp(40px,5vw,66px);text-shadow:0 5px 25px #0009}
+.banner h1 span{background:linear-gradient(90deg,#ff6877,#c16bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow:before{content:"";display:inline-block;width:23px;height:2px;background:#ff5368;vertical-align:middle;margin-right:9px;box-shadow:0 0 12px #ff5368}
+.statpanel,.newsbox,.panel,.feature,.guide,.chatprefs,.chatwindow{border-color:#ffffff16;background:linear-gradient(145deg,#171e2bfa,#0e131df5);box-shadow:0 12px 35px #0004;transition:border-color .22s,transform .22s,box-shadow .22s}
+.statpanel:hover,.newsbox:hover,.feature:hover,.guide:hover{border-color:#ed526a77;transform:translateY(-3px);box-shadow:0 16px 38px #0007,0 0 22px #e3344810}
+.stat{background:linear-gradient(145deg,#ffffff0b,#ffffff03);border-color:#ffffff12}
+.stat b{background:linear-gradient(180deg,#fff,#c6cbd8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.section{position:relative;padding:30px 0 34px}
+.sectionhead{margin-bottom:18px}
+.sectionhead h2{font-size:clamp(23px,2.5vw,30px);letter-spacing:-1px}
+.tag{letter-spacing:2.2px}
+.feature{min-height:104px;border-radius:14px;padding:19px}
+.ficon{background:linear-gradient(145deg,#ff40542c,#9b5cff20);border-color:#e94a6455;box-shadow:inset 0 1px #ffffff18}
+.heroitem{border-radius:11px;border-color:#ffffff20;box-shadow:0 5px 15px #0005}
+.heroitem img{transition:transform .25s,filter .25s}
+.heroitem:hover img{transform:scale(1.09);filter:saturate(1.15) brightness(1.08)}
+.heroitem span{font-size:10px;letter-spacing:.1px}
+.search:focus,.filter:focus,.chatprefs select:focus,.chatprefs input:focus,.chatinput:focus{border-color:#a66bff;box-shadow:0 0 0 3px #a66bff20}
+.btn{background:linear-gradient(110deg,#f04452,#b82c51 55%,#883db0);box-shadow:0 7px 24px #df334633}
+.btn.ghost{background:#ffffff08;border:1px solid #ffffff25;box-shadow:none}
+.steam{border:1px solid #6a8eb955;background:linear-gradient(135deg,#294b70,#172d49)}
+.chatwindow{border-radius:15px}
+.bubble{border:1px solid #ffffff12;line-height:1.65}
+.bubble.me{background:linear-gradient(120deg,#632b48,#482b65)}
+.guide{border-radius:14px;padding:20px}
+.guide h3{font-size:15px}
+.modalbox{border-radius:18px;border-color:#a44b6577}
+.modalhead{background:linear-gradient(110deg,#1b1c2a,#121824)}
+.tab.active{background:linear-gradient(110deg,#9b3048,#633b83);border-color:#d75a7b}
+footer{border-top-color:#ffffff16;background:#080a10}
+@media(min-width:1101px){.herogrid{grid-template-columns:repeat(10,minmax(0,1fr));gap:11px}}
+@media(max-width:780px){.banner{min-height:310px}.bannerin{padding:28px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
