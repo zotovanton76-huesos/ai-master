@@ -1,8 +1,9 @@
-import os, sqlite3, secrets, hashlib, hmac
+import os, sqlite3, secrets, hashlib, hmac, urllib.parse, urllib.request, re
 from datetime import datetime, timezone
 from typing import Optional
-from fastapi import FastAPI, HTTPException, Header
+from fastapi import FastAPI, HTTPException, Header, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 
 DB=os.getenv("DATABASE_PATH","ai_master.db")
@@ -41,6 +42,55 @@ class Credentials(BaseModel):
 class Prompt(BaseModel):
  prompt:str=Field(min_length=2,max_length=10000)
  tool:str=Field(default="assistant",max_length=40)
+
+STEAM_RETURN_URL=os.getenv("STEAM_RETURN_URL","https://ai-master-production-428e3f1d.up.railway.app/api/auth/steam/callback")
+FRONTEND_URL=os.getenv("FRONTEND_URL","https://zotovanton76-huesos.github.io/ai-master/")
+STEAM_OPENID="https://steamcommunity.com/openid/login"
+
+@app.get("/api/auth/steam")
+def steam_login():
+ params={
+  "openid.ns":"http://specs.openid.net/auth/2.0",
+  "openid.mode":"checkid_setup",
+  "openid.return_to":STEAM_RETURN_URL,
+  "openid.realm":STEAM_RETURN_URL.rsplit("/api/",1)[0]+"/",
+  "openid.identity":"http://specs.openid.net/auth/2.0/identifier_select",
+  "openid.claimed_id":"http://specs.openid.net/auth/2.0/identifier_select"
+ }
+ return RedirectResponse(STEAM_OPENID+"?"+urllib.parse.urlencode(params),status_code=302)
+
+@app.api_route("/api/auth/steam/callback",methods=["GET","POST"])
+async def steam_callback(request:Request):
+ if request.method=="GET":
+  params=dict(request.query_params)
+ else:
+  params=dict(urllib.parse.parse_qsl((await request.body()).decode("utf-8","replace")))
+ claimed=params.get("openid.claimed_id","")
+ match=re.fullmatch(r"https?://steamcommunity\.com/openid/id/(\d+)",claimed)
+ if params.get("openid.mode")!="id_res" or not match:
+  raise HTTPException(400,"Авторизация Steam отменена или вернула неверный Steam ID")
+ if params.get("openid.return_to")!=STEAM_RETURN_URL:
+  raise HTTPException(400,"Неверный адрес возврата Steam")
+ verify=dict(params);verify["openid.mode"]="check_authentication"
+ req=urllib.request.Request(STEAM_OPENID,data=urllib.parse.urlencode(verify).encode(),headers={"Content-Type":"application/x-www-form-urlencoded"})
+ try:
+  with urllib.request.urlopen(req,timeout=12) as response:
+   verified=response.read(4096).decode("utf-8","replace")
+ except Exception:
+  raise HTTPException(502,"Не удалось проверить ответ Steam")
+ if "is_valid:true" not in verified.replace("\\r","").replace("\\n",""):
+  raise HTTPException(401,"Steam не подтвердил авторизацию")
+ steam_id=match.group(1); email=f"steam_{steam_id}@steam.tohadota2.local"
+ with conn() as c:
+  u=c.execute("SELECT * FROM users WHERE email=?",(email,)).fetchone()
+  if not u:
+   uid=secrets.token_urlsafe(18)
+   c.execute("INSERT INTO users VALUES(?,?,?,?,?,?)",(uid,email,pw_hash(secrets.token_urlsafe(40)),"free",PLANS["free"]["monthly_credits"],datetime.now(timezone.utc).isoformat()))
+   u=c.execute("SELECT * FROM users WHERE id=?",(uid,)).fetchone()
+  access=token(u["id"])
+ target=FRONTEND_URL+("?" if "?" not in FRONTEND_URL else "&")+urllib.parse.urlencode({"steam_token":access,"steam_id":steam_id})
+ return RedirectResponse(target,status_code=303)
+
 @app.get("/api/health")
 def health(): return {"status":"ok","gemini_configured":bool(KEY),"model":MODEL}
 @app.get("/api/plans")
