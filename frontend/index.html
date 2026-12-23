@@ -626,18 +626,18 @@ nav a.active:hover{background:linear-gradient(105deg,#6b21a8,#a855f7)!important;
 .portal-main #assistant .assistant-welcome{position:relative;display:flex;align-items:center;min-height:54px;padding:10px 12px;border:1px solid #ffffff1c;border-radius:10px;background:linear-gradient(135deg,#222b3a,#171e2b);box-shadow:inset 0 1px #ffffff08}
 .portal-main #assistant .assistant-welcome-text{font-size:11px;line-height:1.5;color:#e9edf6}
 .portal-main #assistant .assistant-welcome-text strong{display:block;color:#fff;font:700 13px Sora,Inter,sans-serif;margin-bottom:3px}
-#bountyCompanion{position:absolute;right:16px;top:-100px;width:190px;height:154px;padding:0;border:0;background:transparent;cursor:pointer;z-index:8;filter:drop-shadow(0 7px 12px #000b);transform-origin:65% 90%;animation:bh-sleep 3.4s ease-in-out infinite}
-#bountyCompanion img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;mix-blend-mode:screen;pointer-events:none}
+#bountyCompanion{position:absolute;right:16px;top:-132px;width:190px;height:190px;padding:0;border:0;background:transparent;cursor:pointer;z-index:8;filter:drop-shadow(0 7px 12px #000b);transform-origin:65% 90%;animation:bh-sleep 3.4s ease-in-out infinite}
+#bountyCompanion img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;mix-blend-mode:multiply;pointer-events:none}
 #bountyCompanion .bh-hint{position:absolute;right:112px;top:-2px;white-space:nowrap;padding:8px 13px;border:1px solid #c084fc;border-radius:20px 20px 20px 5px;background:#171023;color:#fff;font:800 11px Inter,sans-serif;box-shadow:0 0 22px #a855f766}
 #bountyCompanion .bh-hint:after{content:"";position:absolute;right:-7px;bottom:1px;width:12px;height:12px;background:#171023;border-right:1px solid #c084fc;border-bottom:1px solid #c084fc;transform:rotate(-35deg)}
 #bountyCompanion:hover{filter:drop-shadow(0 0 16px #a855f7);animation:bh-wiggle .42s ease-in-out infinite}
-#bountyCompanion.is-launched{position:fixed;left:0;top:0;right:auto;bottom:auto;width:112px;height:96px;z-index:1000;pointer-events:none;animation:bh-run .34s ease-in-out infinite;filter:drop-shadow(0 7px 12px #000c)}
+#bountyCompanion.is-launched{position:fixed;left:0;top:0;right:auto;bottom:auto;width:118px;height:118px;z-index:1000;pointer-events:none;animation:none;transition:left .09s linear,top .09s linear;filter:drop-shadow(0 7px 12px #000c)}
 #bountyCompanion.is-launched .bh-hint{display:none}
-#bountyCompanion.is-launched img{mix-blend-mode:screen}
+#bountyCompanion.is-launched img{mix-blend-mode:multiply;transition:transform .12s ease}
 @keyframes bh-sleep{0%,100%{transform:rotate(-2deg) translateY(0)}50%{transform:rotate(2deg) translateY(5px)}}
 @keyframes bh-wiggle{0%,100%{transform:rotate(-4deg) translateY(0)}50%{transform:rotate(4deg) translateY(-5px)}}
 @keyframes bh-run{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-9px) rotate(5deg)}}
-@media(max-width:720px){#bountyCompanion{width:138px;height:112px;top:-72px;right:8px}#bountyCompanion .bh-hint{right:82px;top:0}.portal-main #assistant .messages{padding-top:52px!important}#bountyCompanion.is-launched{width:88px;height:78px}}
+@media(max-width:720px){#bountyCompanion{width:138px;height:138px;top:-94px;right:8px}#bountyCompanion .bh-hint{right:82px;top:0}.portal-main #assistant .messages{padding-top:52px!important}#bountyCompanion.is-launched{width:96px;height:96px}}
 
 </style></head>
 <body>
@@ -650,7 +650,7 @@ nav a.active:hover{background:linear-gradient(105deg,#6b21a8,#a855f7)!important;
 <div class="feature"><div class="ficon">✦</div><div><h3>AI-помощник</h3><p>Задавай вопросы по игре и получай понятные рекомендации.</p></div></div><div class="feature"><div class="ficon">⚔</div><div><h3>Контр-пики и драфт</h3><p>Подбирай героев под соперников и союзную команду.</p></div></div><div class="feature"><div class="ficon">◈</div><div><h3>Сборки предметов</h3><p>Ситуативные предметы и порядок покупки.</p></div></div><div class="feature"><div class="ficon">♜</div><div><h3>Персональный тренер</h3><p>Разбор твоих матчей и рекомендации по улучшению.</p></div></div><div class="feature"><div class="ficon">♧</div><div><h3>Поиск тиммейтов</h3><p>Подбор игроков по рейтингу, роли и региону.</p></div></div><div class="feature"><div class="ficon">🏆</div><div><h3>Прогресс игрока</h3><p>Следи за победами, любимыми героями и ростом MMR.</p></div></div></div></section>
 <section class="section" id="heroes"><div class="sectionhead"><div><div class="tag">ГЕРОИ DOTA 2</div><h2>Выбери своего героя</h2></div><p>Оригинальные игровые портреты. Наведи курсор или нажми на героя, чтобы открыть гайд.</p></div><div class="herobar"><input class="search" id="heroSearch" placeholder="Поиск героя..."><select class="filter" id="heroAttr"><option value="all">Все атрибуты</option><option value="str">Сила</option><option value="agi">Ловкость</option><option value="int">Интеллект</option><option value="universal">Универсальные</option></select><span class="muted" id="heroCount">Загрузка героев...</span></div><div class="herogrid" id="heroGrid"><div class="empty">Загружаем оригинальные портреты героев Dota 2…</div></div></section>
 <section class="section" id="assistant"><div class="sectionhead"><div><div class="tag">DOTA MASTER AI</div><h2>AI-ассистент</h2></div><p>Выбери характер общения и спроси всё о Dota 2.</p></div><div class="chatlayout"><aside class="chatprefs"><div class="paneltitle"><h3>Настройки общения</h3><span class="muted">AI</span></div><label for="personality">Стиль общения</label><select id="personality"><option value="normal">Обычный ИИ — любые вопросы</option><option value="doter">Дотерский ИИ — язык игроков</option><option value="pro">Супер-дотер — сленг и мат</option></select><label for="chatMode">Режим помощника</label><select id="chatMode"><option value="general">Универсальный помощник</option><option value="counterpick">Контр-пики</option><option value="items">Сборка предметов</option><option value="draft">Драфт</option><option value="skills">Прокачка способностей</option><option value="coach">Тренер</option></select><label for="playerRole">Твоя позиция</label><select id="playerRole"><option>Не указана</option><option>Керри (1)</option><option>Мид (2)</option><option>Оффлейн (3)</option><option>Саппорт (4)</option><option>Фулл-саппорт (5)</option></select><label for="playerRank">Твой рейтинг</label><input id="playerRank" placeholder="Например, 3500 MMR"><p class="muted">История чата сохраняется в этой вкладке. Для персонального анализа матчей потребуется подключение Steam.</p></aside>
-<div class="chatwindow"><div class="messages" id="messages"><div class="assistant-welcome"><div class="assistant-welcome-text"><strong>Привет! Я Dota 2 AI</strong>Могу помочь с контрпиком, предметами, драфтом и тренировкой. Напиши, что хочешь узнать!</div><button id="bountyCompanion" type="button" aria-label="Нажми на Bounty Hunter"><img id="bountyCompanionImg" src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/bounty_hunter.png" alt="Bounty Hunter"><span class="bh-hint">Нажми на меня</span></button></div></div><div class="chatform"><textarea class="chatinput" id="chatInput" placeholder="Напиши вопрос о Dota 2..." rows="2"></textarea><button class="btn" id="sendChat">Отправить</button></div><div class="chatstatus" id="chatStatus">Для отправки вопроса войди в аккаунт.</div></div></div></section>
+<div class="chatwindow"><div class="messages" id="messages"><div class="assistant-welcome"><div class="assistant-welcome-text"><strong>Привет! Я Dota 2 AI</strong>Могу помочь с контрпиком, предметами, драфтом и тренировкой. Напиши, что хочешь узнать!</div><button id="bountyCompanion" type="button" aria-label="Нажми на Bounty Hunter"><img id="bountyCompanionImg" src="https://img.dota2.com.cn/dota2static/herostatic/npc_dota_hero_bounty_hunter/npc_dota_hero_bounty_hunter.png" alt="Bounty Hunter из Dota 2"><span class="bh-hint">Нажми на меня</span></button></div></div><div class="chatform"><textarea class="chatinput" id="chatInput" placeholder="Напиши вопрос о Dota 2..." rows="2"></textarea><button class="btn" id="sendChat">Отправить</button></div><div class="chatstatus" id="chatStatus">Для отправки вопроса войди в аккаунт.</div></div></div></section>
 <section class="section" id="team"><div class="sectionhead"><div><div class="tag">ИГРАЙ ВМЕСТЕ</div><h2>Найди свою команду</h2></div><p>Подбор по рейтингу, роли и региону.</p></div><div class="panel"><div class="grid3"><div><label class="muted">Рейтинг от</label><input class="search" placeholder="Например, 2500"></div><div><label class="muted">Рейтинг до</label><input class="search" placeholder="Например, 4500"></div><div><label class="muted">Позиция</label><select class="filter"><option>Любая позиция</option><option>Керри</option><option>Мид</option><option>Оффлейн</option><option>Саппорт</option></select></div></div><p class="muted">Поиск игроков и приглашения появятся после создания профилей игроков.</p><button class="btn" id="teamBtn">Создать профиль игрока</button></div></section>
 <section class="section"><div class="sectionhead"><div><div class="tag">УРОВЕНЬ ИГРЫ</div><h2>Гайды для каждого героя</h2></div><p>Три уровня подробности — от первых шагов до продвинутых фишек.</p></div><div class="guides"><div class="guide"><h3>🟢 Новичок</h3><p>Роль героя, простое объяснение способностей, стартовые предметы, прокачка и базовый план игры.</p></div><div class="guide"><h3>🔵 Средний</h3><p>Контр-пики, сильные и слабые матчапы, тайминги, ситуационные сборки и командные взаимодействия.</p></div><div class="guide"><h3>🟣 Профи</h3><p>Продвинутые механики, тонкости лейнинга, оптимизация действий, микромоменты и профессиональные приёмы.</p></div></div></section>
 </main><footer><div class="wrap foot"><span>© 2026 TohaDota2</span><span>Фанатский проект. Не связан с Valve и Dota 2.</span><span>Играй умнее. Побеждай чаще.</span></div></footer>
@@ -689,36 +689,43 @@ $('heroSearch').addEventListener('input',renderHeroes);$('heroAttr').addEventLis
 async function refreshMe(){if(!token)return;try{const r=await fetch(API+'/api/me',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error();const d=await r.json();$('chatStatus').textContent='Вход через Steam · ID '+(d.steam_id||localStorage.getItem('steam_id')||'подключён')+' · кредитов: '+d.credits;$('steamHint').textContent='Steam подключён · ID '+(d.steam_id||localStorage.getItem('steam_id')||'');$('steamBtn').textContent='Steam подключён'}catch(e){localStorage.removeItem('aimaster_token');localStorage.removeItem('steam_id');token=null;$('steamBtn').textContent='Войти через Steam'}}
 async function sendChat(){const q=$('chatInput').value.trim();if(!q)return;if(!token){$('chatStatus').textContent='Сначала войди через Steam слева или сверху.';return}addBubble(q,'me');$('chatInput').value='';$('sendChat').disabled=true;$('chatStatus').textContent='AI думает...';const style=$('personality').value,role=$('playerRole').value,rank=$('playerRank').value;const stylePrompt={normal:'Общайся спокойно и понятно, можно отвечать на любые вопросы.',doter:'Общайся как опытный игрок Dota 2, используй понятный игровой сленг.',pro:'Общайся как очень опытный дотер, допускается умеренный мат и жёсткий игровой сленг, но оставайся полезным и уважительным.'}[style];const prompt=stylePrompt+' Моя позиция: '+role+'. Мой рейтинг: '+(rank||'не указан')+'. Вопрос: '+q;try{const r=await fetch(API+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({prompt,tool:$('chatMode').value})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Ошибка');addBubble(d.answer||'Пустой ответ');$('chatStatus').textContent='Готово · осталось кредитов: '+d.credits}catch(e){$('chatStatus').textContent='Ошибка: '+e.message}finally{$('sendChat').disabled=false}}
 
- // Bounty Hunter companion: leaps from the greeting to the input, then follows the pointer.
+ // Bounty Hunter companion: full-body Dota 2 artwork, leap, then pointer follow.
  (function bountyHunterCompanion(){
   const mascot=$('bountyCompanion'),img=$('bountyCompanionImg'),input=$('chatInput');
   if(!mascot||!img||!input)return;
-  const applyHeroImage=()=>{const h=heroes.find(x=>x.name==='npc_dota_hero_bounty_hunter');if(h)img.src=heroImage(h)};
-  applyHeroImage();
-  const observer=new MutationObserver(()=>{if(heroes.length){applyHeroImage();observer.disconnect()}});
-  observer.observe($('heroGrid'),{childList:true});
-  let launched=false,lastX=0,lastY=0,moveTimer=null;
+  let launched=false,lastX=0,followFrame=0;
   mascot.addEventListener('click',()=>{
-   if(launched)return;launched=true;
+   if(launched)return;
+   launched=true;
    const from=mascot.getBoundingClientRect(),to=input.getBoundingClientRect();
-   const endX=to.left+to.width*.68-55,endY=to.top-38;
+   const endX=to.left+to.width*.72-59,endY=to.top-105;
    mascot.classList.add('is-launched');
    mascot.style.left=from.left+'px';mascot.style.top=from.top+'px';
    const leap=mascot.animate([
-    {left:from.left+'px',top:from.top+'px',transform:'rotate(0deg) scale(1)'},
-    {left:(from.left+(endX-from.left)*.58)+'px',top:(from.top+(endY-from.top)*.58-55)+'px',transform:'rotate(18deg) scale(1.12)',offset:.58},
-    {left:endX+'px',top:(endY-10)+'px',transform:'rotate(-12deg) scale(.92)',offset:.86},
-    {left:endX+'px',top:endY+'px',transform:'rotate(0deg) scale(1)'}
-   ],{duration:1150,easing:'cubic-bezier(.2,.8,.25,1)',fill:'forwards'});
-   leap.onfinish=()=>{mascot.style.left=endX+'px';mascot.style.top=endY+'px';mascot.style.transform='';mascot.animate([{filter:'brightness(1)'},{filter:'brightness(1.7)'},{filter:'brightness(1)'}],{duration:600})};
+    {left:from.left+'px',top:from.top+'px',transform:'translateY(0) scale(1) rotate(0deg)'},
+    {left:(from.left+(endX-from.left)*.52)+'px',top:(from.top+(endY-from.top)*.52-95)+'px',transform:'translateY(-12px) scale(1.12) rotate(12deg)',offset:.52},
+    {left:endX+'px',top:(endY-12)+'px',transform:'translateY(0) scale(.94) rotate(-8deg)',offset:.86},
+    {left:endX+'px',top:endY+'px',transform:'translateY(0) scale(1) rotate(0deg)'}
+   ],{duration:1050,easing:'cubic-bezier(.2,.8,.25,1)',fill:'forwards'});
+   leap.onfinish=()=>{
+    mascot.style.left=endX+'px';mascot.style.top=endY+'px';
+    leap.cancel();
+    mascot.style.transform='none';
+    mascot.animate([{filter:'brightness(1)'},{filter:'brightness(1.65)'},{filter:'brightness(1)'}],{duration:420});
+   };
   });
   document.addEventListener('mousemove',e=>{
    if(!launched)return;
-   const dx=e.clientX-lastX;lastX=e.clientX;lastY=e.clientY;
-   mascot.style.left=(e.clientX+14)+'px';mascot.style.top=(e.clientY-56)+'px';
-   mascot.style.transform='rotate('+Math.max(-12,Math.min(12,dx*.45))+'deg)';
-   clearTimeout(moveTimer);moveTimer=setTimeout(()=>{mascot.style.transform='';},180);
+   if(followFrame)cancelAnimationFrame(followFrame);
+   followFrame=requestAnimationFrame(()=>{
+    const w=mascot.offsetWidth,h=mascot.offsetHeight;
+    mascot.style.left=Math.max(4,Math.min(innerWidth-w-4,e.clientX-w*.48))+'px';
+    mascot.style.top=Math.max(4,Math.min(innerHeight-h-4,e.clientY-h*.72))+'px';
+    const dx=e.clientX-lastX;lastX=e.clientX;
+    img.style.transform='rotate('+Math.max(-16,Math.min(16,dx*.55))+'deg) translateY(-2px)';
+   });
   },{passive:true});
+  document.addEventListener('mouseleave',()=>{if(launched)img.style.transform='';});
  })();
 
 $('sendChat').addEventListener('click',sendChat);$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
