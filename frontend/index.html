@@ -246,7 +246,7 @@ footer{display:none}
 .portal-main .guide-section .guide h3{font-size:9px;margin:0 0 4px}
 .portal-main .guide-section .guide p{font-size:8px;line-height:1.35}
 .portal-main .guide-section .sectionhead{display:none}
-.portal-main #assistant .chatwindow:before{content:"🤖";float:left;font-size:32px;margin:2px 10px 4px 0;filter:drop-shadow(0 0 10px #6a8dff88)}
+.portal-main #assistant .chatwindow:before{content:none!important;display:none!important}
 .portal-main #assistant .chatwindow{min-height:174px!important}
 .portal-main #assistant .messages{max-height:90px!important;min-height:90px!important}
 .portal-main #assistant .chatform{margin-top:5px!important}
@@ -619,6 +619,20 @@ a.active,
 .side-nav a.active:hover,
 header nav a.active:hover,
 nav a.active:hover{background:linear-gradient(105deg,#6b21a8,#a855f7)!important;color:#fff!important}
+
+/* Bounty Hunter companion */
+.portal-main #assistant .messages{display:block!important;position:relative!important;overflow:visible!important}
+.portal-main #assistant .assistant-welcome{position:relative;display:flex;align-items:center;min-height:86px;padding:10px 88px 10px 12px;border:1px solid #ffffff1c;border-radius:10px;background:linear-gradient(135deg,#222b3a,#171e2b);box-shadow:inset 0 1px #ffffff08}
+.portal-main #assistant .assistant-welcome-text{font-size:11px;line-height:1.5;color:#e9edf6}
+.portal-main #assistant .assistant-welcome-text strong{display:block;color:#fff;font:700 13px Sora,Inter,sans-serif;margin-bottom:3px}
+#bountyCompanion{position:absolute;right:7px;bottom:-9px;width:82px;height:82px;padding:0;border:0;background:transparent;cursor:pointer;z-index:4;filter:drop-shadow(0 5px 9px #000b);transition:transform .2s;transform-origin:50% 85%}
+#bountyCompanion:hover{transform:scale(1.08) rotate(-4deg)}
+#bountyCompanion img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom;mix-blend-mode:screen}
+#bountyCompanion:after{content:"Нажми на меня";position:absolute;right:0;bottom:-12px;white-space:nowrap;padding:2px 6px;border-radius:5px;background:#080a10dd;color:#d8b5ff;font:700 8px Inter,sans-serif}
+#bountyCompanion.is-launched{position:fixed;right:auto;bottom:auto;width:76px;height:76px;z-index:1000;pointer-events:none;filter:drop-shadow(0 6px 12px #000c)}
+#bountyCompanion.is-launched:after{display:none}
+@media(max-width:720px){#bountyCompanion{width:66px;height:66px}.portal-main #assistant .assistant-welcome{padding-right:74px}}
+
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
@@ -630,7 +644,7 @@ nav a.active:hover{background:linear-gradient(105deg,#6b21a8,#a855f7)!important;
 <div class="feature"><div class="ficon">✦</div><div><h3>AI-помощник</h3><p>Задавай вопросы по игре и получай понятные рекомендации.</p></div></div><div class="feature"><div class="ficon">⚔</div><div><h3>Контр-пики и драфт</h3><p>Подбирай героев под соперников и союзную команду.</p></div></div><div class="feature"><div class="ficon">◈</div><div><h3>Сборки предметов</h3><p>Ситуативные предметы и порядок покупки.</p></div></div><div class="feature"><div class="ficon">♜</div><div><h3>Персональный тренер</h3><p>Разбор твоих матчей и рекомендации по улучшению.</p></div></div><div class="feature"><div class="ficon">♧</div><div><h3>Поиск тиммейтов</h3><p>Подбор игроков по рейтингу, роли и региону.</p></div></div><div class="feature"><div class="ficon">🏆</div><div><h3>Прогресс игрока</h3><p>Следи за победами, любимыми героями и ростом MMR.</p></div></div></div></section>
 <section class="section" id="heroes"><div class="sectionhead"><div><div class="tag">ГЕРОИ DOTA 2</div><h2>Выбери своего героя</h2></div><p>Оригинальные игровые портреты. Наведи курсор или нажми на героя, чтобы открыть гайд.</p></div><div class="herobar"><input class="search" id="heroSearch" placeholder="Поиск героя..."><select class="filter" id="heroAttr"><option value="all">Все атрибуты</option><option value="str">Сила</option><option value="agi">Ловкость</option><option value="int">Интеллект</option><option value="universal">Универсальные</option></select><span class="muted" id="heroCount">Загрузка героев...</span></div><div class="herogrid" id="heroGrid"><div class="empty">Загружаем оригинальные портреты героев Dota 2…</div></div></section>
 <section class="section" id="assistant"><div class="sectionhead"><div><div class="tag">DOTA MASTER AI</div><h2>AI-ассистент</h2></div><p>Выбери характер общения и спроси всё о Dota 2.</p></div><div class="chatlayout"><aside class="chatprefs"><div class="paneltitle"><h3>Настройки общения</h3><span class="muted">AI</span></div><label for="personality">Стиль общения</label><select id="personality"><option value="normal">Обычный ИИ — любые вопросы</option><option value="doter">Дотерский ИИ — язык игроков</option><option value="pro">Супер-дотер — сленг и мат</option></select><label for="chatMode">Режим помощника</label><select id="chatMode"><option value="general">Универсальный помощник</option><option value="counterpick">Контр-пики</option><option value="items">Сборка предметов</option><option value="draft">Драфт</option><option value="skills">Прокачка способностей</option><option value="coach">Тренер</option></select><label for="playerRole">Твоя позиция</label><select id="playerRole"><option>Не указана</option><option>Керри (1)</option><option>Мид (2)</option><option>Оффлейн (3)</option><option>Саппорт (4)</option><option>Фулл-саппорт (5)</option></select><label for="playerRank">Твой рейтинг</label><input id="playerRank" placeholder="Например, 3500 MMR"><p class="muted">История чата сохраняется в этой вкладке. Для персонального анализа матчей потребуется подключение Steam.</p></aside>
-<div class="chatwindow"><div class="messages" id="messages"><div class="bubble">Привет! Я TohaDota2 AI. Могу помочь с контр-пиками, предметами, драфтом и тренировками. Напиши, что хочешь узнать!</div></div><div class="chatform"><textarea class="chatinput" id="chatInput" placeholder="Напиши вопрос о Dota 2..." rows="2"></textarea><button class="btn" id="sendChat">Отправить</button></div><div class="chatstatus" id="chatStatus">Для отправки вопроса войди в аккаунт.</div></div></div></section>
+<div class="chatwindow"><div class="messages" id="messages"><div class="assistant-welcome"><div class="assistant-welcome-text"><strong>Привет! Я Dota 2 AI</strong>Могу помочь с контрпиком, предметами, драфтом и тренировкой. Напиши, что хочешь узнать!</div><button id="bountyCompanion" type="button" aria-label="Нажми на Bounty Hunter"><img id="bountyCompanionImg" src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/heroes/bounty_hunter.png" alt="Bounty Hunter"></button></div></div><div class="chatform"><textarea class="chatinput" id="chatInput" placeholder="Напиши вопрос о Dota 2..." rows="2"></textarea><button class="btn" id="sendChat">Отправить</button></div><div class="chatstatus" id="chatStatus">Для отправки вопроса войди в аккаунт.</div></div></div></section>
 <section class="section" id="team"><div class="sectionhead"><div><div class="tag">ИГРАЙ ВМЕСТЕ</div><h2>Найди свою команду</h2></div><p>Подбор по рейтингу, роли и региону.</p></div><div class="panel"><div class="grid3"><div><label class="muted">Рейтинг от</label><input class="search" placeholder="Например, 2500"></div><div><label class="muted">Рейтинг до</label><input class="search" placeholder="Например, 4500"></div><div><label class="muted">Позиция</label><select class="filter"><option>Любая позиция</option><option>Керри</option><option>Мид</option><option>Оффлейн</option><option>Саппорт</option></select></div></div><p class="muted">Поиск игроков и приглашения появятся после создания профилей игроков.</p><button class="btn" id="teamBtn">Создать профиль игрока</button></div></section>
 <section class="section"><div class="sectionhead"><div><div class="tag">УРОВЕНЬ ИГРЫ</div><h2>Гайды для каждого героя</h2></div><p>Три уровня подробности — от первых шагов до продвинутых фишек.</p></div><div class="guides"><div class="guide"><h3>🟢 Новичок</h3><p>Роль героя, простое объяснение способностей, стартовые предметы, прокачка и базовый план игры.</p></div><div class="guide"><h3>🔵 Средний</h3><p>Контр-пики, сильные и слабые матчапы, тайминги, ситуационные сборки и командные взаимодействия.</p></div><div class="guide"><h3>🟣 Профи</h3><p>Продвинутые механики, тонкости лейнинга, оптимизация действий, микромоменты и профессиональные приёмы.</p></div></div></section>
 </main><footer><div class="wrap foot"><span>© 2026 TohaDota2</span><span>Фанатский проект. Не связан с Valve и Dota 2.</span><span>Играй умнее. Побеждай чаще.</span></div></footer>
@@ -668,6 +682,42 @@ function setLevel(level){document.querySelectorAll('.tab').forEach(b=>b.classLis
 $('heroSearch').addEventListener('input',renderHeroes);$('heroAttr').addEventListener('change',renderHeroes);document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>selectedHero&&setLevel(b.dataset.level)));
 async function refreshMe(){if(!token)return;try{const r=await fetch(API+'/api/me',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error();const d=await r.json();$('chatStatus').textContent='Вход через Steam · ID '+(d.steam_id||localStorage.getItem('steam_id')||'подключён')+' · кредитов: '+d.credits;$('steamHint').textContent='Steam подключён · ID '+(d.steam_id||localStorage.getItem('steam_id')||'');$('steamBtn').textContent='Steam подключён'}catch(e){localStorage.removeItem('aimaster_token');localStorage.removeItem('steam_id');token=null;$('steamBtn').textContent='Войти через Steam'}}
 async function sendChat(){const q=$('chatInput').value.trim();if(!q)return;if(!token){$('chatStatus').textContent='Сначала войди через Steam слева или сверху.';return}addBubble(q,'me');$('chatInput').value='';$('sendChat').disabled=true;$('chatStatus').textContent='AI думает...';const style=$('personality').value,role=$('playerRole').value,rank=$('playerRank').value;const stylePrompt={normal:'Общайся спокойно и понятно, можно отвечать на любые вопросы.',doter:'Общайся как опытный игрок Dota 2, используй понятный игровой сленг.',pro:'Общайся как очень опытный дотер, допускается умеренный мат и жёсткий игровой сленг, но оставайся полезным и уважительным.'}[style];const prompt=stylePrompt+' Моя позиция: '+role+'. Мой рейтинг: '+(rank||'не указан')+'. Вопрос: '+q;try{const r=await fetch(API+'/api/generate',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({prompt,tool:$('chatMode').value})});const d=await r.json();if(!r.ok)throw Error(d.detail||'Ошибка');addBubble(d.answer||'Пустой ответ');$('chatStatus').textContent='Готово · осталось кредитов: '+d.credits}catch(e){$('chatStatus').textContent='Ошибка: '+e.message}finally{$('sendChat').disabled=false}}
+
+ // Bounty Hunter mascot: jump into the question field, stand up, then chase the pointer.
+ (function bountyHunterCompanion(){
+  const mascot=$('bountyCompanion'),img=$('bountyCompanionImg'),input=$('chatInput');
+  if(!mascot||!img||!input)return;
+  const applyHeroImage=()=>{const h=heroes.find(x=>x.name==='npc_dota_hero_bounty_hunter');if(h)img.src=heroImage(h)};
+  applyHeroImage();
+  const observer=new MutationObserver(()=>{if(heroes.length){applyHeroImage();observer.disconnect()}});
+  observer.observe($('heroGrid'),{childList:true});
+  let launched=false;
+  mascot.addEventListener('click',()=>{
+   if(launched)return;launched=true;
+   const from=mascot.getBoundingClientRect(),to=input.getBoundingClientRect();
+   mascot.classList.add('is-launched');
+   mascot.style.left=from.left+'px';mascot.style.top=from.top+'px';
+   const dx=to.left+to.width*.78-from.left,dy=to.top+to.height*.35-from.top;
+   const fall=mascot.animate([
+    {transform:'translate(0,0) rotate(0deg) scale(1)'},
+    {transform:'translate('+dx*.58+'px,'+(dy*.72-24)+'px) rotate(22deg) scale(1.08)',offset:.58},
+    {transform:'translate('+dx+'px,'+dy+'px) rotate(-8deg) scale(.94)',offset:.78},
+    {transform:'translate('+dx+'px,'+(dy-8)+'px) rotate(0deg) scale(1)'}
+   ],{duration:1050,easing:'cubic-bezier(.2,.8,.25,1)',fill:'forwards'});
+   fall.onfinish=()=>{
+    mascot.style.left=(to.left+to.width*.78-38)+'px';
+    mascot.style.top=(to.top+to.height*.35-38)+'px';
+    mascot.style.transform='none';
+    mascot.animate([{transform:'rotate(-5deg) translateY(0)'},{transform:'rotate(5deg) translateY(-5px)'},{transform:'rotate(-4deg) translateY(0)'}],{duration:520,iterations:2});
+   };
+  });
+  document.addEventListener('mousemove',e=>{
+   if(!launched)return;
+   mascot.style.left=(e.clientX+15)+'px';
+   mascot.style.top=(e.clientY+12)+'px';
+  },{passive:true});
+ })();
+
 $('sendChat').addEventListener('click',sendChat);$('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
 function startSteamLogin(){window.location.href=API+'/api/auth/steam'}
 $('steamBtn')?.addEventListener('click',startSteamLogin);
