@@ -219,6 +219,41 @@ footer{display:none}
 @media(max-width:1000px){#heroesPage .herogrid{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(max-width:720px){#heroesPage .herogrid{grid-template-columns:repeat(5,minmax(0,1fr))}#heroDetailPage .modalhead img{width:120px;height:90px}}
 @media(max-width:460px){#heroesPage .herogrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Reference screenshot final composition */
+.portal-shell{grid-template-columns:112px minmax(0,1fr) 244px!important;gap:9px!important}
+.portal-main{padding-top:9px!important}
+.portal-main .banner{height:148px!important;min-height:148px!important}
+.portal-mid{grid-template-columns:1fr 1fr!important}
+.portal-main .statpanel{min-height:174px!important}
+.portal-main #heroes{display:none!important}
+.heroes-preview{margin-top:9px;padding:9px 8px 8px;background:linear-gradient(145deg,#151b28,#0e131d);border:1px solid #293244;border-radius:8px;min-width:0}
+.preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.preview-head h2{font-size:13px;margin:0;color:#f4f5f9}
+.preview-head span{display:none}
+.preview-link{border:0;background:none;color:#8da9ef;font-size:8px;cursor:pointer;padding:3px}
+.preview-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.preview-hero{min-width:0;position:relative;overflow:hidden;padding:0;aspect-ratio:1.12/1;border:1px solid #343c4e;border-radius:6px;background:#171d29;cursor:pointer;transition:transform .18s,border-color .18s}
+.preview-hero:hover{transform:translateY(-3px) scale(1.04);z-index:2;border-color:#ff5968;box-shadow:0 8px 20px #0009}
+.preview-hero img{width:100%;height:100%;object-fit:cover;display:block}
+.preview-hero span{position:absolute;left:0;right:0;bottom:0;padding:12px 2px 3px;background:linear-gradient(transparent,#070910ee);font-size:8px;line-height:1.1;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.portal-main .guide-section{margin-top:8px;padding:9px;background:linear-gradient(145deg,#151b28,#0e131d);border:1px solid #293244;border-radius:8px}
+.portal-main .guide-section .guides{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.portal-main .guide-section .guide{display:block;padding:8px;background:#ffffff05;border:0;box-shadow:none;min-height:0}
+.portal-main .guide-section .guide h3{font-size:9px;margin:0 0 4px}
+.portal-main .guide-section .guide p{font-size:8px;line-height:1.35}
+.portal-main .guide-section .sectionhead{display:none}
+.portal-main #assistant .chatwindow:before{content:"🤖";float:left;font-size:32px;margin:2px 10px 4px 0;filter:drop-shadow(0 0 10px #6a8dff88)}
+.portal-main #assistant .chatwindow{min-height:174px!important}
+.portal-main #assistant .messages{max-height:90px!important;min-height:90px!important}
+.portal-main #assistant .chatform{margin-top:5px!important}
+.portal-right .newsbox{min-height:190px}
+.portal-right .newsbox .paneltitle h2{font-size:11px}
+.portal-right #team{min-height:116px}
+.portal-right #team .sectionhead h2{font-size:11px!important}
+.portal-left .side-nav a{font-size:10px}
+@media(max-width:1000px){.portal-shell{grid-template-columns:95px minmax(0,1fr) 210px!important}.preview-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(max-width:720px){.portal-shell{grid-template-columns:1fr!important}.portal-main .banner{height:150px!important}.preview-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.portal-main .guide-section .guides{grid-template-columns:1fr}.portal-main .guide-section .guide:nth-child(n+2){display:none}}
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
@@ -243,7 +278,18 @@ let heroes=[],selectedHero=null,token=localStorage.getItem('aimaster_token');
 const $=id=>document.getElementById(id);
 function addBubble(text,who='ai'){const d=document.createElement('div');d.className='bubble'+(who==='me'?' me':'');d.textContent=text;$('messages').appendChild(d);$('messages').scrollTop=$('messages').scrollHeight}
 async function loadNews(){try{const r=await fetch('https://api.steampowered.com/ISteamNews/GetNewsForApp/v2/?appid=570&count=5&maxlength=220');if(!r.ok)throw Error();const d=await r.json(),items=d.appnews?.newsitems||[];const box=$('news');const old=box.querySelectorAll('.newsmini.live');old.forEach(x=>x.remove());items.slice(0,3).forEach(n=>{const row=document.createElement('a');row.className='newsmini live';row.href=n.url;row.target='_blank';row.rel='noopener';row.style.marginTop='10px';const img=document.createElement('img');img.src='https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react//home/announcements/ti2023.jpg';img.alt='Dota 2';const body=document.createElement('div');const title=document.createElement('b');title.textContent=n.title;const desc=document.createElement('p');desc.textContent=(n.contents||'').replace(/<[^>]*>/g,' ').slice(0,110)||'Официальная новость Dota 2';body.append(title,desc);row.append(img,body);box.insertBefore(row,$('newsUpdated'))});$('newsUpdated').textContent=items.length?'Официальная лента Steam · обновлено '+new Date().toLocaleTimeString('ru-RU'):'Официальные новости доступны на сайте Dota 2'}catch(e){$('newsUpdated').textContent='Открой официальную ленту новостей Dota 2 — обновления публикуются на стороне Valve.'}}
-async function loadHeroes(){try{const r=await fetch('https://api.opendota.com/api/heroStats');if(!r.ok)throw Error();heroes=await r.json();const sf=heroes.find(h=>h.name==='npc_dota_hero_nevermore'||h.localized_name==='Shadow Fiend');if(sf?.img)document.querySelector('.portal-main .banner')?.style.setProperty('--sf-image','url("'+HERO_CDN+sf.img+'")');renderHeroes()}catch(e){$('heroGrid').innerHTML='<div class="empty">Не удалось загрузить каталог. Проверь подключение к интернету и обнови страницу.</div>';$('heroCount').textContent='Ошибка загрузки'}}
+async function loadHeroes(){try{const r=await fetch('https://api.opendota.com/api/heroStats');if(!r.ok)throw Error();heroes=await r.json();const sf=heroes.find(h=>h.name==='npc_dota_hero_nevermore'||h.localized_name==='Shadow Fiend');if(sf?.img)document.querySelector('.portal-main .banner')?.style.setProperty('--sf-image','url("'+HERO_CDN+sf.img+'")');renderHeroes();renderHeroPreview()}catch(e){$('heroGrid').innerHTML='<div class="empty">Не удалось загрузить каталог. Проверь подключение к интернету и обнови страницу.</div>';$('heroCount').textContent='Ошибка загрузки'}}
+function renderHeroPreview(){
+ const grid=$('previewHeroGrid');if(!grid||!heroes.length)return;
+ grid.innerHTML='';
+ heroes.slice(0,10).forEach(h=>{
+  const b=document.createElement('button');b.className='preview-hero';b.title=h.localized_name;
+  const img=document.createElement('img');img.loading='lazy';img.alt=h.localized_name;img.src=heroImage(h);
+  img.onerror=()=>{if(h.icon){img.src=HERO_CDN+h.icon;img.onerror=null}};
+  const s=document.createElement('span');s.textContent=h.localized_name;b.append(img,s);
+  b.addEventListener('click',()=>openHero(h));grid.append(b);
+ });
+}
 function renderHeroes(){const q=$('heroSearch').value.toLowerCase().trim(),attr=$('heroAttr').value;const list=heroes.filter(h=>(h.localized_name.toLowerCase().includes(q)||h.name.toLowerCase().includes(q))&&(attr==='all'||(attr==='universal'?h.primary_attr==='all':h.primary_attr===attr)));$('heroCount').textContent=list.length+' героев';$('heroGrid').innerHTML='';list.forEach(h=>{const b=document.createElement('button');b.className='heroitem';const img=document.createElement('img');img.loading='lazy';img.alt=h.localized_name;img.src=heroImage(h);img.onerror=()=>{if(h.icon){img.src=HERO_CDN+h.icon}else{img.onerror=null;img.alt=h.localized_name+' — изображение недоступно'}};const s=document.createElement('span');s.textContent=h.localized_name;b.append(img,s);b.addEventListener('click',()=>openHero(h));$('heroGrid').append(b)})}
 function openHero(h){selectedHero=h;$('modalImg').src=heroImage(h);$('modalImg').onerror=()=>{if(h.icon)$('modalImg').src=HERO_CDN+h.icon};$('modalName').textContent=h.localized_name;$('modalMeta').textContent='Атрибут: '+({str:'Сила',agi:'Ловкость',int:'Интеллект',all:'Универсальный'}[h.primary_attr]||h.primary_attr)+' · '+(h.attack_type==='Ranged'?'Дальний бой':'Ближний бой')+' · '+(h.roles||[]).join(', ');window.tohaPage?.('detail');setLevel('beginner')}
 function setLevel(level){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.level===level));const n=selectedHero.localized_name;const desc=selectedHero.roles.join(', ');const data={beginner:'Объясни '+n+' простыми словами для новичка: роль героя ('+desc+'), что делает каждая способность, как вести себя на линии, какие базовые предметы покупать, что прокачивать и какой простой план игры использовать. Не перегружай терминами.',intermediate:'Сделай подробный гайд среднего уровня по '+n+': сильные и слабые матчапы, против кого герой хорош и плох, как играть линию, ключевые тайминги, варианты прокачки и ситуационные предметы. Объясни выбор.',pro:'Раскрой продвинутые фишки '+n+' для опытного игрока: тонкости механик, комбинации, микромоменты, позиционирование, продвинутые тайминги, взаимодействия с предметами и ошибки на высоком уровне. Отделяй подтверждённые механики от советов.'};$('guideContent').innerHTML='<h3>'+({beginner:'Уровень: новичок',intermediate:'Уровень: средний',pro:'Уровень: профи'}[level])+'</h3><p>'+data[level]+'</p><p class="muted">Это задание можно отправить AI-ассистенту для получения полного гайда. Проверяй актуальность сборок относительно текущего патча.</p><button class="btn" id="askHero">Спросить AI об этом герое →</button>';$('askHero').addEventListener('click',()=>{$('chatMode').value='coach';$('chatInput').value=data[level];window.tohaPage?.('home');$('assistant').scrollIntoView({behavior:'smooth'});$('chatInput').focus()})}
@@ -273,7 +319,12 @@ function buildReferenceLayout(){
  if(profile)mid.append(profile);
  if(assistant){assistant.classList.add('assistant-compact');mid.append(assistant)}
  center.append(mid);
- if(heroesSection)center.append(heroesSection);
+ if(heroesSection){
+  const preview=document.createElement('section');preview.id='heroesPreview';preview.className='heroes-preview';
+  preview.innerHTML='<div class="preview-head"><div><h2>⭐ Все герои Dota 2</h2><span>Популярные герои</span></div><button class="preview-link" id="openAllHeroes">Посмотреть всех героев →</button></div><div class="preview-grid" id="previewHeroGrid"></div>';
+  center.append(preview);
+  center.append(heroesSection);
+ }
  if(guides){guides.classList.add('guide-section');center.append(guides)}
  if(authBox && authBox!==team){authBox.classList.add('auth-section');center.append(authBox)}
  if(news)right.append(news);
@@ -303,6 +354,7 @@ function setupSeparatePages(){
   document.querySelectorAll('.side-nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===name));
  }
  window.tohaPage=page;page('home');
+ $('openAllHeroes')?.addEventListener('click',()=>page('heroes'));
  document.querySelectorAll('header nav a,.side-nav a').forEach(a=>{
   const label=(a.textContent||'').toLowerCase();
   if(label.includes('геро')){a.href='#heroes';a.dataset.page='heroes';a.addEventListener('click',e=>{e.preventDefault();page('heroes')})}
