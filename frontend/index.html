@@ -416,6 +416,49 @@ body{background:#070910!important;position:relative;isolation:isolate}
 }
 @media(max-width:480px){.portal-mid{grid-template-columns:1fr!important}.portal-main .bannerin{max-width:80%}.banner-roster{width:80%;opacity:.55}.preview-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 
+
+/* Corrected desktop grid: hero strip stays under the dashboard; premium stays in right rail */
+@media(min-width:721px){
+ .portal-shell{
+  display:grid!important;
+  grid-template-columns:112px minmax(0,1fr) 244px!important;
+  grid-template-areas:"left center right" "left heroes right" "left guides right"!important;
+  grid-template-rows:auto auto auto!important;
+  align-items:start!important;
+  gap:10px!important;
+ }
+ .portal-left{grid-area:left!important;grid-row:1/4!important}
+ .portal-main{grid-area:center!important;min-width:0!important}
+ .portal-right{
+  grid-area:right!important;grid-row:1/4!important;
+  display:flex!important;flex-direction:column!important;
+  align-self:stretch!important;align-items:stretch!important;
+  width:100%!important;min-width:0!important;gap:10px!important;
+ }
+ .heroes-preview{
+  grid-area:heroes!important;grid-column:2!important;
+  width:100%!important;min-width:0!important;margin:0!important;
+ }
+ .portal-shell>.guide-section{
+  grid-area:guides!important;grid-column:2!important;
+  width:100%!important;min-width:0!important;margin:0!important;
+ }
+ .portal-right .portal-lower-right{
+  display:flex!important;flex-direction:column!important;
+  width:100%!important;min-width:0!important;margin:0!important;gap:10px!important;
+ }
+ .portal-right .premium-card,.portal-right .builds-mini{
+  display:block!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;box-sizing:border-box!important;margin:0!important;
+  align-self:stretch!important;float:none!important;position:static!important;
+ }
+ .portal-right .premium-card{min-height:145px!important}
+}
+@media(max-width:720px){
+ .portal-shell{grid-template-areas:"center" "right" "heroes" "guides" "left"!important}
+ .portal-right .portal-lower-right{width:100%!important}
+}
+
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
