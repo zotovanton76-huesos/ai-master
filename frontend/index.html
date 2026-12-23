@@ -489,6 +489,38 @@ body{background:#070910!important;position:relative;isolation:isolate}
  .portal-shell{grid-template-columns:155px minmax(0,1fr) 220px!important;column-gap:9px!important}
  .side-nav a{font-size:10px!important;padding:7px 5px!important}
 }
+
+/* Last layout correction: wider left rail and perfectly level dashboard cards */
+@media(min-width:721px){
+ .portal-shell{
+  grid-template-columns:208px minmax(0,1fr) 250px!important;
+  column-gap:14px!important;
+  align-items:start!important;
+ }
+ .portal-left{
+  width:100%!important;min-width:0!important;
+  grid-area:left!important;grid-row:1!important;
+  align-self:start!important;
+ }
+ .side-login,.side-nav,.side-plus{width:100%!important;box-sizing:border-box!important}
+ .side-nav a{white-space:normal!important;line-height:1.25!important;min-height:34px!important;display:flex!important;align-items:center!important}
+ .portal-mid{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:12px!important;margin-top:10px!important;
+ }
+ .portal-mid>.statpanel,.portal-mid>#assistant{
+  position:relative!important;top:0!important;transform:none!important;
+  align-self:stretch!important;justify-self:stretch!important;
+  width:100%!important;height:220px!important;min-height:220px!important;
+  margin:0!important;box-sizing:border-box!important;
+ }
+}
+@media(min-width:721px) and (max-width:1050px){
+ .portal-shell{grid-template-columns:174px minmax(0,1fr) 220px!important;column-gap:9px!important}
+}
+
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
