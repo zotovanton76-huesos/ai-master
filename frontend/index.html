@@ -784,8 +784,11 @@ function buildReferenceLayout(){
  const builds=document.createElement('section');builds.id='builds';builds.className='builds-mini';builds.innerHTML='<b>Турниры и сборки</b><span>Подбор предметов и игровые события</span>';lower.append(builds);
  right.append(lower);
 
- shell.append(left,center,right,preview);
- if(guides){guides.classList.add('guide-section');shell.append(guides)}
+ // Keep exactly three columns: left navigation, center content, right rail.
+ // Preview and guides are part of the center column, not extra grid items.
+ shell.append(left,center,right);
+ center.append(preview);
+ if(guides){guides.classList.add('guide-section');center.append(guides)}
  main.replaceChildren(shell);
  $('steamSide')?.addEventListener('click',()=>{$('steamBtn')?.click()});
  const nav=document.querySelector('header nav');if(nav)nav.innerHTML='<a href="#">⌂ Главная</a><a href="#heroes">♟ Герои</a><a href="#assistant">✿ AI-ассистент</a><a href="#profile">▥ Статистика</a><a href="#news">▤ Новости</a><a href="#team">♧ Поиск тиммейтов</a><a href="#builds">♜ Турниры</a>';
