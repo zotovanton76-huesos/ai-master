@@ -599,6 +599,26 @@ body{
 /* Active navigation item: purple, never red */
 .side-nav a.active,.side-nav a[aria-current="page"],header nav a.active{background:linear-gradient(100deg,#7026ad,#a855f7)!important;color:#fff!important;border:1px solid #c084fc!important;box-shadow:0 0 18px #a855f755,inset 0 1px #ffffff30!important;text-shadow:0 0 8px #ffffff55!important}
 .side-nav a.active:before{color:#fff!important}
+
+/* Force every selected navigation/button state to the purple theme */
+:root{--red:#a855f7!important;--purple:#a855f7!important}
+.side-nav a.active,
+.side-nav a[aria-current="page"],
+header nav a.active,
+header nav a[aria-current="page"],
+nav a.active,
+button.active,
+a.active,
+.active:not(.tab){
+  background:linear-gradient(105deg,#542080 0%,#7e22ce 55%,#a855f7 100%)!important;
+  background-color:#7e22ce!important;
+  border-color:#c084fc!important;
+  color:#fff!important;
+  box-shadow:0 0 0 1px #a855f755,0 0 20px #9333ea66!important;
+}
+.side-nav a.active:hover,
+header nav a.active:hover,
+nav a.active:hover{background:linear-gradient(105deg,#6b21a8,#a855f7)!important;color:#fff!important}
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
