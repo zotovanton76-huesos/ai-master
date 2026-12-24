@@ -960,7 +960,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
   function addRoutePoint(points, x, top, type) {
     const width = mascot.offsetWidth || 39, height = mascot.offsetHeight || 39;
     if (!Number.isFinite(x) || !Number.isFinite(top)) return;
-    if (top < 12 || top > window.innerHeight - 4 || x < -20 || x > window.innerWidth + 20) return;
+    if (top - height + 5 < 82 || top > window.innerHeight - 4 || x < -20 || x > window.innerWidth + 20) return;
     const point = {
       x: THREE.MathUtils.clamp(x - width / 2, 4, window.innerWidth - width - 4),
       y: THREE.MathUtils.clamp(top - height + 5, 4, window.innerHeight - height - 4),
@@ -1034,7 +1034,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     for (const point of points) {
       let row = rows.find(item => Math.abs(item.y - point.y) < 10);
       if (!row) { row = {y:point.y, points:[]}; rows.push(row); }
-      if (point.type === 'gap' || !row.points.some(p => p.type !== 'gap' && Math.abs(p.x - point.x) < 34)) row.points.push(point);
+      if (point.type === 'gap' || !row.points.some(p => p.type !== 'gap' && Math.abs(p.x - point.x) < 10)) row.points.push(point);
     }
     rows.sort((a,b) => a.y-b.y);
     const route = [];
@@ -1104,13 +1104,15 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
   window.addEventListener('pointermove', event => {
     if (!launched || !modelReady) return;
     const width = mascot.offsetWidth || 39, height = mascot.offsetHeight || 39;
-    pointerTarget = {
-      x: THREE.MathUtils.clamp(event.clientX - width * 0.55, 6, Math.max(6, window.innerWidth - width - 6)),
-      y: THREE.MathUtils.clamp(event.clientY - height * 0.72, 82, Math.max(82, window.innerHeight - height - 12))
-    };
-    pointerActiveUntil = performance.now() + 1800;
-    roamTarget = null;
-    routeNeedsRefresh = true;
+    if (routeNeedsRefresh || !routePoints.length || performance.now() - lastRouteRefresh > 2500) collectRoutePoints();
+    const near = routePoints.reduce((best, point) => {
+      const d = Math.hypot(point.x - (event.clientX - width * 0.55), point.y - (event.clientY - height * 0.72));
+      return d < best.distance ? {point, distance:d} : best;
+    }, {point:null, distance:Infinity});
+    // Cursor-follow is constrained to real letter/block landing points only.
+    pointerTarget = near.distance <= 72 ? near.point : null;
+    pointerActiveUntil = performance.now() + (pointerTarget ? 900 : 0);
+    if (pointerTarget) roamTarget = null;
   }, {passive:true});
 
   document.addEventListener('click', event => {
@@ -1133,6 +1135,15 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     if (mixer) mixer.update(delta);
 
     if (launched && modelReady) {
+      // Visibility watchdog: keep the companion attached to the viewport and above page layers.
+      if (mascot.parentElement !== document.body) document.body.appendChild(mascot);
+      mascot.style.position = 'fixed';
+      mascot.style.right = 'auto';
+      mascot.style.bottom = 'auto';
+      mascot.style.zIndex = '2147483000';
+      mascot.style.display = 'block';
+      mascot.style.visibility = 'visible';
+      mascot.style.opacity = '1';
       if (jumpState) {
         const state = jumpState;
         const t = THREE.MathUtils.clamp((now - state.start) / state.duration, 0, 1);
@@ -1164,12 +1175,12 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
         if (distance > 9) {
           facing = dx < 0 ? -1 : 1;
           pivot.rotation.y = facing > 0 ? 0.55 : -0.55;
-          if (dy > 24 && distance > 34) {
+          if (pointerTarget.type === 'gap' || dy > 14 || distance > 22) {
             const target = pointerTarget;
-            beginJump(target.x, target.y, THREE.MathUtils.clamp(430 + distance * 0.12, 460, 650));
+            beginJump(target.x, target.y, 300);
           } else {
             setAction(runClip || idleClip);
-            const step = Math.min(distance, 220 * delta);
+            const step = Math.min(distance, 115 * delta);
             setElementPosition(currentX + dx / distance * step, currentY + dy / distance * step);
             const bounce = Math.abs(Math.sin(now * 0.025));
             pivot.rotation.z = Math.sin(now * 0.021) * 0.045;
@@ -1191,24 +1202,24 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
           const dx = roamTarget.x - currentX;
           const dy = roamTarget.y - currentY;
           const distance = Math.hypot(dx, dy);
-          const shouldJump = roamTarget.type === 'gap' || (roamTarget.type === 'block' && dy > 14) || (roamTarget.type === 'column' && dy > 22);
+          const shouldJump = roamTarget.type === 'gap' || dy > 12 || distance > 22;
           if (shouldJump && distance > 8) {
             const target = roamTarget;
             roamTarget = null;
-            const duration = target.type === 'gap' ? 300 : THREE.MathUtils.clamp(360 + distance * 0.08, 380, 520);
+            const duration = target.type === 'gap' ? 280 : THREE.MathUtils.clamp(300 + distance * 0.06, 320, 430);
             beginJump(target.x, target.y, duration);
-          } else if (Math.abs(dx) > 8) {
+          } else if (Math.abs(dx) > 8 && Math.abs(dx) <= 22) {
             facing = dx < 0 ? -1 : 1;
             pivot.rotation.y = facing > 0 ? Math.PI / 2 : -Math.PI / 2;
             setAction(runClip || idleClip);
-            const step = Math.sign(dx) * Math.min(Math.abs(dx), 118 * delta);
+            const step = Math.sign(dx) * Math.min(Math.abs(dx), 92 * delta);
             setElementPosition(currentX + step, currentY);
             pivot.rotation.z = Math.sin(now * 0.018) * 0.055;
             pivot.position.y = Math.abs(Math.sin(now * 0.024)) * 0.026;
             const runBounce = Math.abs(Math.sin(now * 0.024));
             pivot.scale.set(1 + runBounce * 0.035, 1 - runBounce * 0.045, 1);
             nextRoamAt = now;
-          } else if (Math.abs(dy) > 8) {
+          } else if (Math.abs(dy) > 8 || Math.abs(dx) > 22) {
             const target = roamTarget;
             roamTarget = null;
             beginJump(target.x, target.y, 650);
