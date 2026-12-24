@@ -1008,6 +1008,19 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
       addRoutePoint(points, rect.left + rect.width * 0.78, rect.top, 'block');
     }
 
+    // Add explicit stops on cards and grid columns, including the left/right rails.
+    const columns = document.querySelectorAll('.grid3 > *, .herogrid > *, .portal-left > *, .portal-right > *, .portal-main > *, .stats > *, .guides > *');
+    for (const element of columns) {
+      if (points.length >= 300) break;
+      if (element.closest('#bountyCompanion')) continue;
+      const style = getComputedStyle(element);
+      if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') continue;
+      const rect = element.getBoundingClientRect();
+      if (rect.width < 35 || rect.height < 28 || rect.bottom < 0 || rect.top > window.innerHeight) continue;
+      addRoutePoint(points, rect.left + rect.width / 2, rect.top, 'column');
+      addRoutePoint(points, rect.left + rect.width / 2, rect.bottom, 'column');
+    }
+
     // Keep route distributed over the whole visible page, not only the first text rows.
     points.sort((a, b) => a.y - b.y || a.x - b.x);
     const rows = [];
