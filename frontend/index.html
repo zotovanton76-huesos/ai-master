@@ -966,7 +966,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
       y: THREE.MathUtils.clamp(top - height + 5, 4, window.innerHeight - height - 4),
       type
     };
-    const spacing = type === 'letter' ? 8 : 20;
+    const spacing = type === 'gap' ? 2 : (type === 'letter' ? 8 : 20);
     if (!points.some(p => Math.hypot(p.x - point.x, p.y - point.y) < spacing)) points.push(point);
   }
 
@@ -986,12 +986,16 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
       // Trace actual glyph positions: Bounty Hunter can hop along individual letters,
       // not just between two ends of a text line.
       const range = document.createRange();
-      for (let i = 0; i < text.length && points.length < 245; i += 2) {
-        if (/\\s/.test(text[i])) continue;
+      for (let i = 0; i < text.length && points.length < 245; i++) {
         try {
           range.setStart(node, i);
           range.setEnd(node, i + 1);
           const glyph = range.getBoundingClientRect();
+          if (glyph.height >= 5 && /\\s/.test(text[i])) {
+            // Small landing point in the gap between words: a quick little hop.
+            if (glyph.width >= 2) addRoutePoint(points, glyph.left + glyph.width / 2, glyph.top, 'gap');
+            continue;
+          }
           if (glyph.width >= 1 && glyph.height >= 5) {
             addRoutePoint(points, glyph.left + glyph.width / 2, glyph.top, 'letter');
           }
@@ -1030,7 +1034,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     for (const point of points) {
       let row = rows.find(item => Math.abs(item.y - point.y) < 10);
       if (!row) { row = {y:point.y, points:[]}; rows.push(row); }
-      if (!row.points.some(p => Math.abs(p.x - point.x) < 34)) row.points.push(point);
+      if (point.type === 'gap' || !row.points.some(p => p.type !== 'gap' && Math.abs(p.x - point.x) < 34)) row.points.push(point);
     }
     rows.sort((a,b) => a.y-b.y);
     const route = [];
@@ -1065,7 +1069,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
       toY: THREE.MathUtils.clamp(y, 82, Math.max(82, window.innerHeight - height - 12)),
       start: performance.now(), duration,
       // Lower, tighter hops so the character stays in frame.
-      arc: Math.min(54, Math.max(24, Math.abs(y - currentY) * 0.16 + Math.abs(x - currentX) * 0.025 + 20))
+      arc: Math.min(18, Math.max(9, Math.abs(y - currentY) * 0.045 + Math.abs(x - currentX) * 0.008 + 8))
     };
   }
 
@@ -1115,9 +1119,9 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     if (!r || !r.width || !r.height) return;
     const x = r.left + r.width / 2 - (mascot.offsetWidth || 106) / 2;
     const y = r.top - (mascot.offsetHeight || 106) + 8;
-    if (y > 8 && y < window.innerHeight - 12 && Math.hypot(x - currentX, y - currentY) < 480) {
+    if (y > currentY + 10 && y < window.innerHeight - 12 && Math.hypot(x - currentX, y - currentY) < 480) {
       roamTarget = null;
-      beginJump(x, y, 680);
+      beginJump(x, y, 420);
       routeNeedsRefresh = true;
       nextRoamAt = performance.now() + 760;
     }
@@ -1151,7 +1155,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
           landingPulse = now;
           jumpState = null;
           setAction(idleClip || runClip);
-          nextRoamAt = now + 190;
+          nextRoamAt = now + 360;
         }
       } else if (pointerTarget && now < pointerActiveUntil) {
         const dx = pointerTarget.x - currentX;
@@ -1160,7 +1164,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
         if (distance > 9) {
           facing = dx < 0 ? -1 : 1;
           pivot.rotation.y = facing > 0 ? 0.55 : -0.55;
-          if (Math.abs(dy) > 24 && distance > 34) {
+          if (dy > 24 && distance > 34) {
             const target = pointerTarget;
             beginJump(target.x, target.y, THREE.MathUtils.clamp(430 + distance * 0.12, 460, 650));
           } else {
@@ -1187,11 +1191,11 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
           const dx = roamTarget.x - currentX;
           const dy = roamTarget.y - currentY;
           const distance = Math.hypot(dx, dy);
-          const shouldJump = roamTarget.type === 'block' || Math.abs(dy) > 13;
-          if (shouldJump && distance > 20) {
+          const shouldJump = roamTarget.type === 'gap' || (roamTarget.type === 'block' && dy > 14) || (roamTarget.type === 'column' && dy > 22);
+          if (shouldJump && distance > 8) {
             const target = roamTarget;
             roamTarget = null;
-            const duration = THREE.MathUtils.clamp(520 + distance * 0.20, 540, 820);
+            const duration = target.type === 'gap' ? 300 : THREE.MathUtils.clamp(360 + distance * 0.08, 380, 520);
             beginJump(target.x, target.y, duration);
           } else if (Math.abs(dx) > 8) {
             facing = dx < 0 ? -1 : 1;
