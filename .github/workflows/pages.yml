@@ -26,6 +26,60 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Download Bounty Hunter 3D model and animation files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p frontend/assets/bounty-hunter
+          curl -fL --retry 3 --retry-delay 2 "https://huggingface.co/datasets/Sqls1/dota2-models/resolve/main/files.json" -o /tmp/dota2-model-files.json
+          python - <<'PY'
+          import gzip, json, os, pathlib, subprocess, urllib.parse
+          data = json.load(open("/tmp/dota2-model-files.json", encoding="utf-8"))
+          rows = data.get("files", data) if isinstance(data, dict) else data
+          entries = []
+          for row in rows:
+              if isinstance(row, dict):
+                  path = row.get("path") or row.get("name")
+                  size = int(row.get("size") or 0)
+              else:
+                  path = row[0] if row else None
+                  size = int(row[1] or 0) if len(row) > 1 else 0
+              if not path:
+                  continue
+              path = str(path)
+              if not path.startswith("models/heroes/bounty_hunter/"):
+                  continue
+              if path.endswith((".glb", ".glb.gz", ".sequences.json", ".attachments.json", ".skins.json")):
+                  entries.append((path, size))
+          if not entries:
+              raise SystemExit("No Bounty Hunter hero model files were found in the asset manifest.")
+          print("Bounty Hunter 3D assets found:")
+          for path, size in entries:
+              print(f"  {path} ({size:,} bytes)")
+          root = pathlib.Path("frontend/assets/bounty-hunter")
+          for path, size in entries:
+              if size > 35 * 1024 * 1024:
+                  print(f"Skip unusually large asset: {path} ({size:,} bytes)")
+                  continue
+              url = "https://huggingface.co/datasets/Sqls1/dota2-models/resolve/main/" + urllib.parse.quote(path, safe="/")
+              tmp = pathlib.Path("/tmp") / pathlib.Path(path).name
+              subprocess.run(["curl", "-fL", "--retry", "3", "--retry-delay", "2", url, "-o", str(tmp)], check=True)
+              relative = pathlib.Path(path).relative_to("models/heroes/bounty_hunter")
+              if str(relative).endswith(".glb.gz"):
+                  target = root / str(relative)[:-3]
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  with gzip.open(tmp, "rb") as src, open(target, "wb") as dst:
+                      dst.write(src.read())
+              else:
+                  target = root / relative
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  target.write_bytes(tmp.read_bytes())
+              print(f"Saved {target} ({target.stat().st_size:,} bytes)")
+          model_files = list(root.rglob("*.glb"))
+          if not model_files:
+              raise SystemExit("No GLB model was downloaded.")
+          print("Downloaded GLB files:", [str(p) for p in model_files])
+          PY
       - name: Setup Pages
         uses: actions/configure-pages@v5
         with:
