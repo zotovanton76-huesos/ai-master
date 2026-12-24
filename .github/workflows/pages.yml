@@ -80,6 +80,36 @@ jobs:
               raise SystemExit("No GLB model was downloaded.")
           print("Downloaded GLB files:", [str(p) for p in model_files])
           PY
+      - name: Inspect Bounty Hunter skeleton and animation clips
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, pathlib, struct
+          root = pathlib.Path("frontend/assets/bounty-hunter")
+          for name in ("bounty_hunter.sequences.json", "bounty_hunter.attachments.json", "bounty_hunter.skins.json"):
+              path = root / name
+              if path.exists():
+                  print(f"\n--- {name} ---")
+                  data = json.loads(path.read_text(encoding="utf-8"))
+                  print(json.dumps(data, ensure_ascii=False, indent=2)[:12000])
+          model = root / "bounty_hunter.glb"
+          raw = model.read_bytes()
+          if raw[:4] != b"glTF":
+              raise SystemExit("Bounty Hunter GLB has an invalid header.")
+          offset = 12
+          while offset + 8 <= len(raw):
+              length, kind = struct.unpack_from("<II", raw, offset)
+              offset += 8
+              chunk = raw[offset:offset+length]
+              offset += length
+              if kind == 0x4E4F534A:
+                  gltf = json.loads(chunk.decode("utf-8").rstrip("\x00 "))
+                  print("\n--- GLB animations ---")
+                  print(json.dumps([a.get("name", "(unnamed)") for a in gltf.get("animations", [])], ensure_ascii=False, indent=2))
+                  print("\n--- GLB scene nodes (first 50) ---")
+                  print(json.dumps([n.get("name", "(unnamed)") for n in gltf.get("nodes", [])[:50]], ensure_ascii=False, indent=2))
+                  break
+          PY
       - name: Setup Pages
         uses: actions/configure-pages@v5
         with:
