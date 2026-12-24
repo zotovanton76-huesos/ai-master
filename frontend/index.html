@@ -623,16 +623,16 @@ nav a.active:hover{background:linear-gradient(105deg,#6b21a8,#a855f7)!important;
 
 /* Bounty Hunter — real animated Dota 2 3D model; page layout stays untouched */
 .portal-main #assistant .chatwindow{position:relative!important;overflow:visible!important}
-#bountyCompanion{position:absolute;right:18px;top:-146px;width:166px;height:166px;padding:0;border:0;background:transparent;cursor:pointer;z-index:8;filter:drop-shadow(0 7px 12px #000b);transform-origin:50% 90%;overflow:visible}
+#bountyCompanion{position:absolute;right:18px;top:-126px;width:138px;height:138px;padding:0;border:0;background:transparent;cursor:pointer;z-index:8;filter:drop-shadow(0 6px 10px #000b);transform-origin:50% 90%;overflow:visible}
 #bountyCompanion canvas{position:absolute;inset:0;display:block;width:100%;height:100%;outline:none}
-#bountyCompanion:after{content:"";position:absolute;left:24%;right:24%;bottom:3%;height:8px;border-radius:50%;background:radial-gradient(ellipse,#000a 0%,#0005 52%,transparent 78%);pointer-events:none;z-index:-1}
-#bountyCompanion .bh-hint{position:absolute;right:96px;top:-2px;white-space:nowrap;padding:8px 13px;border:1px solid #c084fc;border-radius:20px 20px 20px 5px;background:#171023;color:#fff;font:800 11px Inter,sans-serif;box-shadow:0 0 22px #a855f766}
+#bountyCompanion:after{content:"";position:absolute;left:24%;right:24%;bottom:3%;height:6px;border-radius:50%;background:radial-gradient(ellipse,#000a 0%,#0005 52%,transparent 78%);pointer-events:none;z-index:-1}
+#bountyCompanion .bh-hint{position:absolute;right:82px;top:-2px;white-space:nowrap;padding:7px 11px;border:1px solid #c084fc;border-radius:20px 20px 20px 5px;background:#171023;color:#fff;font:800 10px Inter,sans-serif;box-shadow:0 0 18px #a855f766}
 #bountyCompanion .bh-hint:after{content:"";position:absolute;right:-7px;bottom:1px;width:12px;height:12px;background:#171023;border-right:1px solid #c084fc;border-bottom:1px solid #c084fc;transform:rotate(-35deg)}
-#bountyCompanion:hover{filter:drop-shadow(0 0 16px #a855f7);transform:translateY(-3px) scale(1.035)}
-#bountyCompanion.is-launched{position:fixed;left:0;top:0;right:auto;bottom:auto;width:106px;height:106px;z-index:1000;pointer-events:none;animation:none;transition:none;filter:drop-shadow(0 7px 12px #000c)}
+#bountyCompanion:hover{filter:drop-shadow(0 0 13px #a855f7);transform:translateY(-2px) scale(1.025)}
+#bountyCompanion.is-launched{position:fixed;left:0;top:0;right:auto;bottom:auto;width:78px;height:78px;z-index:1000;pointer-events:none;animation:none;transition:none;filter:drop-shadow(0 5px 9px #000c)}
 #bountyCompanion.is-launched .bh-hint{display:none}
-#bountyCompanion.is-launched:after{left:25%;right:25%;height:7px}
-@media(max-width:720px){#bountyCompanion{width:124px;height:124px;top:-108px;right:8px}#bountyCompanion .bh-hint{right:74px;top:0}#bountyCompanion.is-launched{width:92px;height:92px}}
+#bountyCompanion.is-launched:after{left:25%;right:25%;height:5px}
+@media(max-width:720px){#bountyCompanion{width:108px;height:108px;top:-96px;right:8px}#bountyCompanion .bh-hint{right:66px;top:0}#bountyCompanion.is-launched{width:68px;height:68px}}
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
@@ -823,8 +823,8 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
   let nextRoamAt = 0, lastRouteRefresh = 0, routeNeedsRefresh = true, facing = 1;
 
   function resize() {
-    const width = Math.max(1, canvas.clientWidth || mascot.clientWidth || 106);
-    const height = Math.max(1, canvas.clientHeight || mascot.clientHeight || 106);
+    const width = Math.max(1, canvas.clientWidth || mascot.clientWidth || 78);
+    const height = Math.max(1, canvas.clientHeight || mascot.clientHeight || 78);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -936,7 +936,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
   }
 
   function setElementPosition(x, y) {
-    const width = mascot.offsetWidth || 106, height = mascot.offsetHeight || 106;
+    const width = mascot.offsetWidth || 78, height = mascot.offsetHeight || 78;
     currentX = THREE.MathUtils.clamp(x, 4, window.innerWidth - width - 4);
     currentY = THREE.MathUtils.clamp(y, 4, window.innerHeight - height - 4);
     mascot.style.left = currentX + 'px';
@@ -959,39 +959,56 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     const points = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let node, checked = 0;
-    while ((node = walker.nextNode()) && checked < 520 && points.length < 72) {
+    while ((node = walker.nextNode()) && checked < 1400 && points.length < 170) {
       checked++;
       const parent = node.parentElement;
-      if (!parent || parent.closest('#bountyCompanion,script,style,noscript,textarea,input,select,option')) continue;
+      if (!parent || parent.closest('#bountyCompanion,script,style,noscript,textarea,input,select,option,svg')) continue;
       const text = node.nodeValue || '';
       if (text.trim().length < 2) continue;
       const style = getComputedStyle(parent);
-      if (style.display === 'none' || style.visibility === 'hidden') continue;
-      const samples = Math.min(5, Math.max(1, Math.floor(text.length / 9)));
-      for (let n = 0; n < samples && points.length < 72; n++) {
-        const index = Math.min(text.length - 1, Math.floor((n + 1) * text.length / (samples + 1)));
-        if (!text[index] || !text[index].trim()) continue;
-        const range = document.createRange();
-        range.setStart(node, index);
-        range.setEnd(node, index + 1);
-        const rect = range.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) addRoutePoint(points, rect.left + rect.width / 2, rect.top, 'letter');
+      if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') continue;
+
+      // Range.getClientRects returns a separate rectangle for every rendered text line.
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const lines = Array.from(range.getClientRects());
+      for (const line of lines) {
+        if (points.length >= 170) break;
+        if (line.width < 12 || line.height < 5) continue;
+        // Two landing spots per line create a visible side-running route.
+        addRoutePoint(points, line.left + line.width * 0.18, line.top, 'letter');
+        addRoutePoint(points, line.left + line.width * 0.82, line.top, 'letter');
       }
     }
 
-    const blocks = document.querySelectorAll('section,article,.panel,.card,.banner,.chatwindow,.statpanel,button,a,[class*="panel"],[class*="card"],[class*="block"]');
+    const blocks = document.querySelectorAll('section,article,h1,h2,h3,h4,p,.panel,.card,.banner,.chatwindow,.statpanel,button,a,[class*="panel"],[class*="card"],[class*="block"]');
     for (const element of blocks) {
-      if (points.length >= 110) break;
+      if (points.length >= 230) break;
       if (element.closest('#bountyCompanion')) continue;
       const style = getComputedStyle(element);
-      if (style.display === 'none' || style.visibility === 'hidden') continue;
+      if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') continue;
       const rect = element.getBoundingClientRect();
       if (rect.width < 90 || rect.height < 24) continue;
-      addRoutePoint(points, rect.left + rect.width * 0.25, rect.top, 'block');
-      addRoutePoint(points, rect.left + rect.width * 0.75, rect.top, 'block');
+      addRoutePoint(points, rect.left + rect.width * 0.22, rect.top, 'block');
+      addRoutePoint(points, rect.left + rect.width * 0.78, rect.top, 'block');
     }
+
+    // Keep route distributed over the whole visible page, not only the first text rows.
     points.sort((a, b) => a.y - b.y || a.x - b.x);
-    routePoints = points;
+    const rows = [];
+    for (const point of points) {
+      let row = rows.find(item => Math.abs(item.y - point.y) < 10);
+      if (!row) { row = {y:point.y, points:[]}; rows.push(row); }
+      if (!row.points.some(p => Math.abs(p.x - point.x) < 34)) row.points.push(point);
+    }
+    rows.sort((a,b) => a.y-b.y);
+    const route = [];
+    rows.forEach((row,index) => {
+      row.points.sort((a,b) => a.x-b.x);
+      if (index % 2) row.points.reverse();
+      route.push(...row.points);
+    });
+    routePoints = route;
     routeCursor = routePoints.length ? routePoints.reduce((best, p, index) => {
       const d = Math.hypot(p.x - currentX, p.y - currentY);
       return d < best.distance ? {index, distance:d} : best;
@@ -999,7 +1016,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     roamTarget = null;
     lastRouteRefresh = performance.now();
     routeNeedsRefresh = false;
-    console.info('Bounty Hunter parkour route points:', routePoints.length);
+    console.info('Bounty Hunter parkour rows:', rows.length, 'points:', routePoints.length);
   }
 
   function beginJump(x, y, duration = 680) {
@@ -1016,7 +1033,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
       toX: THREE.MathUtils.clamp(x, 4, window.innerWidth - width - 4),
       toY: THREE.MathUtils.clamp(y, 4, window.innerHeight - height - 4),
       start: performance.now(), duration,
-      arc: Math.min(82, Math.max(34, Math.abs(y - currentY) * 0.28 + 34))
+      arc: Math.min(92, Math.max(38, Math.abs(y - currentY) * 0.34 + 38))
     };
   }
 
@@ -1095,7 +1112,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
           const dx = roamTarget.x - currentX;
           const dy = roamTarget.y - currentY;
           const distance = Math.hypot(dx, dy);
-          const shouldJump = roamTarget.type === 'block' || Math.abs(dy) > 19 || distance > 230;
+          const shouldJump = roamTarget.type === 'block' || Math.abs(dy) > 13;
           if (shouldJump && distance > 20) {
             const target = roamTarget;
             roamTarget = null;
