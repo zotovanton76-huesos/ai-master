@@ -819,7 +819,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
   const clock = new THREE.Clock();
   let heroRoot = null, mixer = null, idleClip = null, runClip = null, fallClip = null, currentAction = null;
   let modelReady = false, launched = false, jumpState = null, fallState = null;
-  let currentX = 0, currentY = 0, routePoints = [], routeCursor = 0;
+  let currentX = 0, currentY = 0, routePoints = [], routeCursor = 0, roamTarget = null;
   let nextRoamAt = 0, lastRouteRefresh = 0, routeNeedsRefresh = true, facing = 1;
 
   function resize() {
@@ -996,6 +996,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
       const d = Math.hypot(p.x - currentX, p.y - currentY);
       return d < best.distance ? {index, distance:d} : best;
     }, {index:0,distance:Infinity}).index : 0;
+    roamTarget = null;
     lastRouteRefresh = performance.now();
     routeNeedsRefresh = false;
     console.info('Bounty Hunter parkour route points:', routePoints.length);
@@ -1052,6 +1053,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     const x = r.left + r.width / 2 - (mascot.offsetWidth || 106) / 2;
     const y = r.top - (mascot.offsetHeight || 106) + 8;
     if (y > 8 && y < window.innerHeight - 12 && Math.hypot(x - currentX, y - currentY) < 480) {
+      roamTarget = null;
       beginJump(x, y, 680);
       routeNeedsRefresh = true;
       nextRoamAt = performance.now() + 760;
@@ -1085,15 +1087,35 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
         }
       } else if (now >= nextRoamAt) {
         if (routeNeedsRefresh || !routePoints.length || now - lastRouteRefresh > 6500) collectRoutePoints();
-        if (routePoints.length) {
-          const target = routePoints[routeCursor % routePoints.length];
+        if (!roamTarget && routePoints.length) {
+          roamTarget = routePoints[routeCursor % routePoints.length];
           routeCursor = (routeCursor + 1) % routePoints.length;
-          const distance = Math.hypot(target.x - currentX, target.y - currentY);
-          if (distance > 20) {
-            const duration = THREE.MathUtils.clamp(560 + distance * 0.62, 580, 980);
+        }
+        if (roamTarget) {
+          const dx = roamTarget.x - currentX;
+          const dy = roamTarget.y - currentY;
+          const distance = Math.hypot(dx, dy);
+          const shouldJump = roamTarget.type === 'block' || Math.abs(dy) > 19 || distance > 230;
+          if (shouldJump && distance > 20) {
+            const target = roamTarget;
+            roamTarget = null;
+            const duration = THREE.MathUtils.clamp(570 + distance * 0.48, 590, 900);
             beginJump(target.x, target.y, duration);
+          } else if (Math.abs(dx) > 8) {
+            facing = dx < 0 ? -1 : 1;
+            pivot.rotation.y = facing > 0 ? Math.PI / 2 : -Math.PI / 2;
+            setAction(runClip || idleClip);
+            const step = Math.sign(dx) * Math.min(Math.abs(dx), 112 * delta);
+            setElementPosition(currentX + step, currentY);
+            nextRoamAt = now;
+          } else if (Math.abs(dy) > 8) {
+            const target = roamTarget;
+            roamTarget = null;
+            beginJump(target.x, target.y, 650);
           } else {
-            nextRoamAt = now + 110;
+            roamTarget = null;
+            setAction(idleClip || runClip);
+            nextRoamAt = now + 150;
           }
         } else {
           setAction(idleClip || runClip);
