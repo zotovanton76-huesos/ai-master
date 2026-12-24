@@ -1093,11 +1093,12 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     mascot.style.left = currentX + 'px';
     mascot.style.top = currentY + 'px';
     pivot.rotation.y = Math.PI / 2;
-    const r = input.getBoundingClientRect();
-    const landingX = r.left + r.width * 0.70 - width / 2;
-    const landingY = r.top - height + 8;
     collectRoutePoints();
-    beginJump(landingX, landingY, 620);
+    const firstStop = routePoints.reduce((best, point) => {
+      const d = Math.hypot(point.x - currentX, point.y - currentY);
+      return d < best.distance ? {point, distance:d} : best;
+    }, {point:null, distance:Infinity}).point;
+    if (firstStop) beginJump(firstStop.x, firstStop.y, 360);
     nextRoamAt = performance.now() + 660;
   });
 
@@ -1119,13 +1120,15 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     if (!launched || mascot.contains(event.target)) return;
     const r = event.target.getBoundingClientRect();
     if (!r || !r.width || !r.height) return;
-    const x = r.left + r.width / 2 - (mascot.offsetWidth || 106) / 2;
-    const y = r.top - (mascot.offsetHeight || 106) + 8;
-    if (y > currentY + 10 && y < window.innerHeight - 12 && Math.hypot(x - currentX, y - currentY) < 480) {
+    if (routeNeedsRefresh || !routePoints.length) collectRoutePoints();
+    const near = routePoints.reduce((best, point) => {
+      const d = Math.hypot(point.x - (r.left + r.width / 2 - 19), point.y - (r.top - 34));
+      return d < best.distance ? {point, distance:d} : best;
+    }, {point:null, distance:Infinity});
+    if (near.point && near.distance < 58) {
       roamTarget = null;
-      beginJump(x, y, 420);
-      routeNeedsRefresh = true;
-      nextRoamAt = performance.now() + 760;
+      beginJump(near.point.x, near.point.y, 320);
+      nextRoamAt = performance.now() + 420;
     }
   }, true);
 
