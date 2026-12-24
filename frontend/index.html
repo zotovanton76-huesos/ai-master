@@ -768,6 +768,13 @@ function setupSeparatePages(){
 
 buildReferenceLayout();setupSeparatePages();loadHeroes();loadNews();setInterval(loadNews,15*60*1000);refreshMe();
 </script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+  }
+}
+</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
@@ -778,6 +785,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
   const input = document.getElementById('chatInput');
   if (!mascot || !canvas || !input) return;
   const hint = mascot.querySelector('.bh-hint');
+  if (hint) hint.textContent = 'Загружаю 3D-персонажа…';
   const asset = name => new URL('./assets/bounty-hunter/' + name, document.baseURI).href;
   const loader = new GLTFLoader();
   const scene = new THREE.Scene();
@@ -1049,7 +1057,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
 
   loadCharacter().catch(error => {
     console.error('Bounty Hunter 3D load failed:', error);
-    if (hint) hint.textContent = 'Не удалось загрузить 3D-персонажа';
+    if (hint) hint.textContent = 'Ошибка 3D: ' + String(error && error.message || error).slice(0, 90);
     mascot.dataset.modelReady = 'error';
   });
   animate();
