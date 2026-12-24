@@ -1061,15 +1061,17 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
       facing = dx < 0 ? -1 : 1;
       pivot.rotation.y = facing > 0 ? 0.55 : -0.55;
     }
-    setAction(jumpClip || runClip || idleClip);
+    // Custom hop: keep the landing point very close, never leap across the page.
     const width = mascot.offsetWidth || 39, height = mascot.offsetHeight || 39;
+    const dx = THREE.MathUtils.clamp(x - currentX, -24, 24);
+    const dy = THREE.MathUtils.clamp(y - currentY, -16, 16);
+    setAction(idleClip || jumpClip || runClip);
     jumpState = {
       fromX: currentX, fromY: currentY,
-      toX: THREE.MathUtils.clamp(x, 6, Math.max(6, window.innerWidth - width - 6)),
-      toY: THREE.MathUtils.clamp(y, 82, Math.max(82, window.innerHeight - height - 12)),
-      start: performance.now(), duration,
-      // Lower, tighter hops so the character stays in frame.
-      arc: Math.min(18, Math.max(9, Math.abs(y - currentY) * 0.045 + Math.abs(x - currentX) * 0.008 + 8))
+      toX: THREE.MathUtils.clamp(currentX + dx, 6, Math.max(6, window.innerWidth - width - 6)),
+      toY: THREE.MathUtils.clamp(currentY + dy, 82, Math.max(82, window.innerHeight - height - 12)),
+      start: performance.now(), duration: THREE.MathUtils.clamp(duration, 520, 680),
+      arc: 7
     };
   }
 
@@ -1150,7 +1152,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
       if (jumpState) {
         const state = jumpState;
         const t = THREE.MathUtils.clamp((now - state.start) / state.duration, 0, 1);
-        const eased = t * t * (3 - 2 * t), arc = Math.sin(Math.PI * t);
+        const eased = t * t * (3 - 2 * t), arc = Math.pow(Math.sin(Math.PI * t), 0.8);
         setElementPosition(
           THREE.MathUtils.lerp(state.fromX, state.toX, eased),
           THREE.MathUtils.lerp(state.fromY, state.toY, eased) - arc * state.arc
@@ -1178,12 +1180,12 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
         if (distance > 9) {
           facing = dx < 0 ? -1 : 1;
           pivot.rotation.y = facing > 0 ? 0.55 : -0.55;
-          if (pointerTarget.type === 'gap' || dy > 14 || distance > 22) {
+          if (distance <= 29 && (pointerTarget.type === 'gap' || dy > 7 || distance > 15)) {
             const target = pointerTarget;
             beginJump(target.x, target.y, 300);
           } else {
             setAction(runClip || idleClip);
-            const step = Math.min(distance, 115 * delta);
+            const step = Math.min(distance, 38 * delta);
             setElementPosition(currentX + dx / distance * step, currentY + dy / distance * step);
             const bounce = Math.abs(Math.sin(now * 0.025));
             pivot.rotation.z = Math.sin(now * 0.021) * 0.045;
@@ -1209,20 +1211,20 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
           if (shouldJump && distance > 8) {
             const target = roamTarget;
             roamTarget = null;
-            const duration = target.type === 'gap' ? 280 : THREE.MathUtils.clamp(300 + distance * 0.06, 320, 430);
+            const duration = 600;
             beginJump(target.x, target.y, duration);
-          } else if (Math.abs(dx) > 8 && Math.abs(dx) <= 22) {
+          } else if (Math.abs(dx) > 3 && Math.abs(dx) <= 31) {
             facing = dx < 0 ? -1 : 1;
             pivot.rotation.y = facing > 0 ? Math.PI / 2 : -Math.PI / 2;
             setAction(runClip || idleClip);
-            const step = Math.sign(dx) * Math.min(Math.abs(dx), 92 * delta);
+            const step = Math.sign(dx) * Math.min(Math.abs(dx), 34 * delta);
             setElementPosition(currentX + step, currentY);
             pivot.rotation.z = Math.sin(now * 0.018) * 0.055;
             pivot.position.y = Math.abs(Math.sin(now * 0.024)) * 0.026;
             const runBounce = Math.abs(Math.sin(now * 0.024));
             pivot.scale.set(1 + runBounce * 0.035, 1 - runBounce * 0.045, 1);
             nextRoamAt = now;
-          } else if (Math.abs(dy) > 8 || Math.abs(dx) > 22) {
+          } else if (Math.abs(dy) > 7 || Math.abs(dx) > 31) {
             const target = roamTarget;
             roamTarget = null;
             beginJump(target.x, target.y, 650);
