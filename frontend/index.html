@@ -817,7 +817,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
   const pivot = new THREE.Group();
   scene.add(pivot);
   const clock = new THREE.Clock();
-  let heroRoot = null, mixer = null, idleClip = null, runClip = null, fallClip = null, currentAction = null;
+  let heroRoot = null, mixer = null, idleClip = null, runClip = null, jumpClip = null, fallClip = null, currentAction = null;
   let modelReady = false, launched = false, jumpState = null, fallState = null;
   let currentX = 0, currentY = 0, routePoints = [], routeCursor = 0, roamTarget = null;
   let nextRoamAt = 0, lastRouteRefresh = 0, routeNeedsRefresh = true, facing = 1;
@@ -841,7 +841,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     if (currentAction) currentAction.fadeOut(fade);
     next.reset();
     next.enabled = true;
-    next.setEffectiveTimeScale(1);
+    next.setEffectiveTimeScale(clip === runClip ? 0.78 : 1);
     next.setEffectiveWeight(1);
     next.setLoop(oneShot ? THREE.LoopOnce : THREE.LoopRepeat, oneShot ? 1 : Infinity);
     next.clampWhenFinished = oneShot;
@@ -928,6 +928,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     const clips = main.animations || [];
     idleClip = findClip(clips, ['idle_anim', 'idle'], 'idle');
     runClip = findClip(clips, ['@run_anim', 'run_anim', 'run'], 'run');
+    jumpClip = findClip(clips, ['jump_anim', 'jump', 'leap_anim'], 'jump');
     fallClip = findClip(clips, ['flail_anim', 'stun_anim'], 'flail');
     setAction(idleClip || runClip);
     modelReady = true;
@@ -1026,7 +1027,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
       facing = dx < 0 ? -1 : 1;
       pivot.rotation.y = facing > 0 ? Math.PI / 2 : -Math.PI / 2;
     }
-    setAction(runClip || idleClip);
+    setAction(jumpClip || runClip || idleClip);
     const width = mascot.offsetWidth || 106, height = mascot.offsetHeight || 106;
     jumpState = {
       fromX: currentX, fromY: currentY,
@@ -1049,6 +1050,8 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     const from = mascot.getBoundingClientRect();
     launched = true;
     mascot.classList.add('is-launched');
+    // Detach from the chat window so its overflow/stacking context can never hide the runner.
+    document.body.appendChild(mascot);
     const width = mascot.offsetWidth || 106, height = mascot.offsetHeight || 106;
     currentX = from.left + (from.width - width) / 2;
     currentY = from.top + (from.height - height) / 2;
@@ -1092,12 +1095,14 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
           THREE.MathUtils.lerp(state.fromY, state.toY, eased) - arc * state.arc
         );
         pivot.position.y = arc * 0.18;
+        pivot.rotation.z = (facing < 0 ? 1 : -1) * (0.07 + arc * 0.055);
         if (t >= 1) {
           currentX = state.toX;
           currentY = state.toY;
           mascot.style.left = currentX + 'px';
           mascot.style.top = currentY + 'px';
           pivot.position.y = 0;
+          pivot.rotation.z = 0;
           jumpState = null;
           setAction(idleClip || runClip);
           nextRoamAt = now + 190;
@@ -1116,14 +1121,15 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
           if (shouldJump && distance > 20) {
             const target = roamTarget;
             roamTarget = null;
-            const duration = THREE.MathUtils.clamp(570 + distance * 0.48, 590, 900);
+            const duration = THREE.MathUtils.clamp(820 + distance * 0.42, 850, 1250);
             beginJump(target.x, target.y, duration);
           } else if (Math.abs(dx) > 8) {
             facing = dx < 0 ? -1 : 1;
             pivot.rotation.y = facing > 0 ? Math.PI / 2 : -Math.PI / 2;
             setAction(runClip || idleClip);
-            const step = Math.sign(dx) * Math.min(Math.abs(dx), 112 * delta);
+            const step = Math.sign(dx) * Math.min(Math.abs(dx), 76 * delta);
             setElementPosition(currentX + step, currentY);
+            pivot.rotation.z = Math.sin(now * 0.012) * 0.025;
             nextRoamAt = now;
           } else if (Math.abs(dy) > 8) {
             const target = roamTarget;
