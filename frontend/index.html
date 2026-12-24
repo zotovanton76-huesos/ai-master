@@ -629,8 +629,9 @@ nav a.active:hover{background:linear-gradient(105deg,#6b21a8,#a855f7)!important;
 #bountyCompanion .bh-hint{position:absolute;right:82px;top:-2px;white-space:nowrap;padding:7px 11px;border:1px solid #c084fc;border-radius:20px 20px 20px 5px;background:#171023;color:#fff;font:800 10px Inter,sans-serif;box-shadow:0 0 18px #a855f766}
 #bountyCompanion .bh-hint:after{content:"";position:absolute;right:-7px;bottom:1px;width:12px;height:12px;background:#171023;border-right:1px solid #c084fc;border-bottom:1px solid #c084fc;transform:rotate(-35deg)}
 #bountyCompanion:hover{filter:drop-shadow(0 0 13px #a855f7);transform:translateY(-2px) scale(1.025)}
-#bountyCompanion.is-launched{position:fixed;left:0;top:0;right:auto;bottom:auto;width:39px;height:39px;z-index:1000;pointer-events:none;animation:none;transition:none;filter:drop-shadow(0 3px 5px #000c)}
+#bountyCompanion.is-launched{position:fixed!important;left:0;top:0;right:auto;bottom:auto;width:39px;height:39px;z-index:2147483000;pointer-events:none;animation:none;transition:none;visibility:visible!important;opacity:1!important;display:block!important;filter:drop-shadow(0 3px 5px #000c)}
 #bountyCompanion.is-launched .bh-hint{display:none}
+#bountyCompanion.is-launched canvas{visibility:visible!important;opacity:1!important}
 #bountyCompanion.is-launched:after{left:25%;right:25%;height:5px}
 @media(max-width:720px){#bountyCompanion{width:54px;height:54px;top:-58px;right:8px}#bountyCompanion .bh-hint{right:58px;top:0}#bountyCompanion.is-launched{width:34px;height:34px}}
 </style></head>
@@ -820,6 +821,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
   let heroRoot = null, mixer = null, idleClip = null, runClip = null, jumpClip = null, fallClip = null, currentAction = null;
   let modelReady = false, launched = false, jumpState = null, fallState = null;
   let currentX = 0, currentY = 0, routePoints = [], routeCursor = 0, roamTarget = null;
+  let pointerTarget = null, pointerActiveUntil = 0;
   let nextRoamAt = 0, lastRouteRefresh = 0, routeNeedsRefresh = true, facing = 1, landingPulse = 0;
 
   function resize() {
@@ -948,8 +950,9 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
 
   function setElementPosition(x, y) {
     const width = mascot.offsetWidth || 39, height = mascot.offsetHeight || 39;
-    currentX = THREE.MathUtils.clamp(x, 4, window.innerWidth - width - 4);
-    currentY = THREE.MathUtils.clamp(y, 4, window.innerHeight - height - 4);
+    currentX = THREE.MathUtils.clamp(x, 6, Math.max(6, window.innerWidth - width - 6));
+    // Stay below the sticky header and above the bottom edge at all times.
+    currentY = THREE.MathUtils.clamp(y, 82, Math.max(82, window.innerHeight - height - 12));
     mascot.style.left = currentX + 'px';
     mascot.style.top = currentY + 'px';
   }
@@ -1052,16 +1055,17 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     const dx = x - currentX;
     if (Math.abs(dx) > 2) {
       facing = dx < 0 ? -1 : 1;
-      pivot.rotation.y = facing > 0 ? Math.PI / 2 : -Math.PI / 2;
+      pivot.rotation.y = facing > 0 ? 0.55 : -0.55;
     }
     setAction(jumpClip || runClip || idleClip);
-    const width = mascot.offsetWidth || 106, height = mascot.offsetHeight || 106;
+    const width = mascot.offsetWidth || 39, height = mascot.offsetHeight || 39;
     jumpState = {
       fromX: currentX, fromY: currentY,
-      toX: THREE.MathUtils.clamp(x, 4, window.innerWidth - width - 4),
-      toY: THREE.MathUtils.clamp(y, 4, window.innerHeight - height - 4),
+      toX: THREE.MathUtils.clamp(x, 6, Math.max(6, window.innerWidth - width - 6)),
+      toY: THREE.MathUtils.clamp(y, 82, Math.max(82, window.innerHeight - height - 12)),
       start: performance.now(), duration,
-      arc: Math.min(118, Math.max(52, Math.abs(y - currentY) * 0.42 + Math.abs(x - currentX) * 0.08 + 48))
+      // Lower, tighter hops so the character stays in frame.
+      arc: Math.min(54, Math.max(24, Math.abs(y - currentY) * 0.16 + Math.abs(x - currentX) * 0.025 + 20))
     };
   }
 
@@ -1089,9 +1093,21 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     const landingX = r.left + r.width * 0.70 - width / 2;
     const landingY = r.top - height + 8;
     collectRoutePoints();
-    beginJump(landingX, landingY, 900);
-    nextRoamAt = performance.now() + 950;
+    beginJump(landingX, landingY, 620);
+    nextRoamAt = performance.now() + 660;
   });
+
+  window.addEventListener('pointermove', event => {
+    if (!launched || !modelReady) return;
+    const width = mascot.offsetWidth || 39, height = mascot.offsetHeight || 39;
+    pointerTarget = {
+      x: THREE.MathUtils.clamp(event.clientX - width * 0.55, 6, Math.max(6, window.innerWidth - width - 6)),
+      y: THREE.MathUtils.clamp(event.clientY - height * 0.72, 82, Math.max(82, window.innerHeight - height - 12))
+    };
+    pointerActiveUntil = performance.now() + 1800;
+    roamTarget = null;
+    routeNeedsRefresh = true;
+  }, {passive:true});
 
   document.addEventListener('click', event => {
     if (!launched || mascot.contains(event.target)) return;
@@ -1137,6 +1153,30 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
           setAction(idleClip || runClip);
           nextRoamAt = now + 190;
         }
+      } else if (pointerTarget && now < pointerActiveUntil) {
+        const dx = pointerTarget.x - currentX;
+        const dy = pointerTarget.y - currentY;
+        const distance = Math.hypot(dx, dy);
+        if (distance > 9) {
+          facing = dx < 0 ? -1 : 1;
+          pivot.rotation.y = facing > 0 ? 0.55 : -0.55;
+          if (Math.abs(dy) > 24 && distance > 34) {
+            const target = pointerTarget;
+            beginJump(target.x, target.y, THREE.MathUtils.clamp(430 + distance * 0.12, 460, 650));
+          } else {
+            setAction(runClip || idleClip);
+            const step = Math.min(distance, 220 * delta);
+            setElementPosition(currentX + dx / distance * step, currentY + dy / distance * step);
+            const bounce = Math.abs(Math.sin(now * 0.025));
+            pivot.rotation.z = Math.sin(now * 0.021) * 0.045;
+            pivot.position.y = bounce * 0.022;
+            pivot.scale.set(1 + bounce * 0.025, 1 - bounce * 0.035, 1);
+          }
+          nextRoamAt = now;
+        } else {
+          setAction(idleClip || runClip);
+          nextRoamAt = now + 60;
+        }
       } else if (now >= nextRoamAt) {
         if (routeNeedsRefresh || !routePoints.length || now - lastRouteRefresh > 6500) collectRoutePoints();
         if (!roamTarget && routePoints.length) {
@@ -1151,7 +1191,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
           if (shouldJump && distance > 20) {
             const target = roamTarget;
             roamTarget = null;
-            const duration = THREE.MathUtils.clamp(690 + distance * 0.34, 720, 1080);
+            const duration = THREE.MathUtils.clamp(520 + distance * 0.20, 540, 820);
             beginJump(target.x, target.y, duration);
           } else if (Math.abs(dx) > 8) {
             facing = dx < 0 ? -1 : 1;
