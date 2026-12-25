@@ -825,7 +825,7 @@ function escapeSteamText(value){return String(value??'').replace(/[&<>"']/g,ch=>
 function formatMatchDuration(value){const n=Number(value)||0;return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
 function updateMainSteamStats(d){
  const set=(id,value)=>{const el=$(id);if(el)el.textContent=value};
- set('profileMmr',d.estimated_mmr!=null?Number(d.estimated_mmr).toLocaleString('ru-RU'):(d.rank||'—'));
+ set('profileMmr',d.estimated_mmr!=null?Number(d.estimated_mmr).toLocaleString('ru-RU'):'—');
  set('profileWinrate',d.winrate==null?'—':Number(d.winrate).toLocaleString('ru-RU')+'%');
  set('profileKda',d.average_kda==null?'—':Number(d.average_kda).toFixed(2));
  set('profileMatches',Number(d.matches||0).toLocaleString('ru-RU'));
