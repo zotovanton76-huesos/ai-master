@@ -853,7 +853,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     if (currentAction) currentAction.fadeOut(fade);
     next.reset();
     next.enabled = true;
-    next.setEffectiveTimeScale(clip === runClip ? 1.0 : 1);
+    next.setEffectiveTimeScale(clip === runClip ? 0.72 : 1);
     next.setEffectiveWeight(1);
     next.setLoop(oneShot ? THREE.LoopOnce : THREE.LoopRepeat, oneShot ? 1 : Infinity);
     next.clampWhenFinished = oneShot;
@@ -1065,7 +1065,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     const width = mascot.offsetWidth || 39, height = mascot.offsetHeight || 39;
     const dx = THREE.MathUtils.clamp(x - currentX, -24, 24);
     const dy = THREE.MathUtils.clamp(y - currentY, -16, 16);
-    setAction(idleClip || jumpClip || runClip);
+    setAction(jumpClip || idleClip || runClip);
     jumpState = {
       fromX: currentX, fromY: currentY,
       toX: THREE.MathUtils.clamp(currentX + dx, 6, Math.max(6, window.innerWidth - width - 6)),
@@ -1157,9 +1157,10 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
           THREE.MathUtils.lerp(state.fromX, state.toX, eased),
           THREE.MathUtils.lerp(state.fromY, state.toY, eased) - arc * state.arc
         );
-        pivot.position.y = arc * 0.2;
-        pivot.scale.set(1 + arc * 0.00055, 1 - arc * 0.00032, 1);
-        pivot.rotation.z = (facing < 0 ? 1 : -1) * (0.045 + arc * 0.0008);
+        pivot.position.y = arc * 0.11;
+        const tuck = Math.sin(Math.PI * t);
+        pivot.scale.set(1 + tuck * 0.07, 1 - tuck * 0.10, 1);
+        pivot.rotation.z = (facing < 0 ? 1 : -1) * (0.025 + tuck * 0.10);
         if (t >= 1) {
           currentX = state.toX;
           currentY = state.toY;
@@ -1187,10 +1188,11 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
             setAction(runClip || idleClip);
             const step = Math.min(distance, 38 * delta);
             setElementPosition(currentX + dx / distance * step, currentY + dy / distance * step);
-            const bounce = Math.abs(Math.sin(now * 0.025));
-            pivot.rotation.z = Math.sin(now * 0.021) * 0.045;
-            pivot.position.y = bounce * 0.022;
-            pivot.scale.set(1 + bounce * 0.025, 1 - bounce * 0.035, 1);
+            const phase = now * 0.012;
+            const bounce = Math.abs(Math.sin(phase));
+            pivot.rotation.z = Math.sin(phase * 0.5) * 0.075;
+            pivot.position.y = bounce * 0.035;
+            pivot.scale.set(1 + bounce * 0.045, 1 - bounce * 0.065, 1);
           }
           nextRoamAt = now;
         } else {
@@ -1207,24 +1209,31 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
           const dx = roamTarget.x - currentX;
           const dy = roamTarget.y - currentY;
           const distance = Math.hypot(dx, dy);
-          const shouldJump = roamTarget.type === 'gap' || dy > 12 || distance > 22;
-          if (shouldJump && distance > 8) {
+          const shouldJump = roamTarget.type === 'gap' || dy > 6 || distance > 14;
+          if (distance > 30) {
+            const nearby = routePoints.reduce((best, point) => {
+              const d = Math.hypot(point.x - currentX, point.y - currentY);
+              return d > 5 && d <= 30 && d < best.distance ? {point, distance:d} : best;
+            }, {point:null, distance:Infinity});
+            roamTarget = nearby.point;
+            nextRoamAt = now + 40;
+          } else if (shouldJump && distance > 5) {
             const target = roamTarget;
             roamTarget = null;
-            const duration = 600;
-            beginJump(target.x, target.y, duration);
-          } else if (Math.abs(dx) > 3 && Math.abs(dx) <= 31) {
+            beginJump(target.x, target.y, 620);
+          } else if (Math.abs(dx) > 3 && Math.abs(dx) <= 30) {
             facing = dx < 0 ? -1 : 1;
             pivot.rotation.y = facing > 0 ? Math.PI / 2 : -Math.PI / 2;
             setAction(runClip || idleClip);
-            const step = Math.sign(dx) * Math.min(Math.abs(dx), 34 * delta);
+            const step = Math.sign(dx) * Math.min(Math.abs(dx), 26 * delta);
             setElementPosition(currentX + step, currentY);
-            pivot.rotation.z = Math.sin(now * 0.018) * 0.055;
-            pivot.position.y = Math.abs(Math.sin(now * 0.024)) * 0.026;
-            const runBounce = Math.abs(Math.sin(now * 0.024));
-            pivot.scale.set(1 + runBounce * 0.035, 1 - runBounce * 0.045, 1);
+            const runPhase = now * 0.013;
+            const runBounce = Math.abs(Math.sin(runPhase));
+            pivot.rotation.z = Math.sin(runPhase * 0.5) * 0.085;
+            pivot.position.y = runBounce * 0.04;
+            pivot.scale.set(1 + runBounce * 0.055, 1 - runBounce * 0.075, 1);
             nextRoamAt = now;
-          } else if (Math.abs(dy) > 7 || Math.abs(dx) > 31) {
+          } else if (Math.abs(dy) > 6 || Math.abs(dx) > 30) {
             const target = roamTarget;
             roamTarget = null;
             beginJump(target.x, target.y, 650);
