@@ -846,6 +846,21 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
   }, {passive:true});
   resize();
 
+  // Side-scroller orientation and a dedicated procedural run layer.
+  // The GLB run cycle drives the skeleton; this layer adds a stable, readable side-view gait.
+  function faceSide(direction) {
+    facing = direction < 0 ? -1 : 1;
+    pivot.rotation.y = facing > 0 ? Math.PI / 2 : -Math.PI / 2;
+  }
+  function runMotion(now) {
+    const phase = now * 0.0105;
+    const stride = Math.sin(phase);
+    const lift = (1 - Math.cos(phase * 2)) * 0.5;
+    pivot.rotation.z = -0.045 + stride * 0.035;
+    pivot.position.y = lift * 0.045;
+    pivot.scale.set(1 + lift * 0.025, 1 - lift * 0.035, 1);
+  }
+
   function setAction(clip, oneShot = false, fade = 0.16) {
     if (!mixer || !clip) return;
     const next = mixer.clipAction(clip);
@@ -1058,8 +1073,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     if (!launched || fallState) return;
     const deltaX = x - currentX;
     if (Math.abs(deltaX) > 2) {
-      facing = deltaX < 0 ? -1 : 1;
-      pivot.rotation.y = facing > 0 ? 0.55 : -0.55;
+      faceSide(deltaX);
     }
     // Custom hop: keep the landing point very close, never leap across the page.
     const width = mascot.offsetWidth || 39, height = mascot.offsetHeight || 39;
@@ -1094,7 +1108,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     currentY = from.top + (from.height - height) / 2;
     mascot.style.left = currentX + 'px';
     mascot.style.top = currentY + 'px';
-    pivot.rotation.y = Math.PI / 2;
+    faceSide(1);
     collectRoutePoints();
     const firstStop = routePoints.reduce((best, point) => {
       const d = Math.hypot(point.x - currentX, point.y - currentY);
@@ -1179,8 +1193,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
         const dy = pointerTarget.y - currentY;
         const distance = Math.hypot(dx, dy);
         if (distance > 9) {
-          facing = dx < 0 ? -1 : 1;
-          pivot.rotation.y = facing > 0 ? 0.55 : -0.55;
+          faceSide(dx);
           if (distance <= 29 && (pointerTarget.type === 'gap' || dy > 7 || distance > 15)) {
             const target = pointerTarget;
             beginJump(target.x, target.y, 300);
@@ -1188,11 +1201,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
             setAction(runClip || idleClip);
             const step = Math.min(distance, 38 * delta);
             setElementPosition(currentX + dx / distance * step, currentY + dy / distance * step);
-            const phase = now * 0.012;
-            const bounce = Math.abs(Math.sin(phase));
-            pivot.rotation.z = Math.sin(phase * 0.5) * 0.075;
-            pivot.position.y = bounce * 0.035;
-            pivot.scale.set(1 + bounce * 0.045, 1 - bounce * 0.065, 1);
+            runMotion(now);
           }
           nextRoamAt = now;
         } else {
@@ -1222,16 +1231,11 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
             roamTarget = null;
             beginJump(target.x, target.y, 620);
           } else if (Math.abs(dx) > 3 && Math.abs(dx) <= 30) {
-            facing = dx < 0 ? -1 : 1;
-            pivot.rotation.y = facing > 0 ? Math.PI / 2 : -Math.PI / 2;
+            faceSide(dx);
             setAction(runClip || idleClip);
             const step = Math.sign(dx) * Math.min(Math.abs(dx), 26 * delta);
             setElementPosition(currentX + step, currentY);
-            const runPhase = now * 0.013;
-            const runBounce = Math.abs(Math.sin(runPhase));
-            pivot.rotation.z = Math.sin(runPhase * 0.5) * 0.085;
-            pivot.position.y = runBounce * 0.04;
-            pivot.scale.set(1 + runBounce * 0.055, 1 - runBounce * 0.075, 1);
+            runMotion(now);
             nextRoamAt = now;
           } else if (Math.abs(dy) > 6 || Math.abs(dx) > 30) {
             const target = roamTarget;
