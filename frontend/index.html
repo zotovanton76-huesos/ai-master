@@ -694,71 +694,18 @@ nav a.active:hover{background:linear-gradient(105deg,#6b21a8,#a855f7)!important;
 }
 
 
-/* Ancient forest ornament — decorative overlay only; no layout or content changes */
-.portal-sidecard,
-.portal-mid .statpanel,
-.portal-right .newsbox,
-.portal-right #team .panel,
-.portal-main .feature,
-.portal-main .heroes-preview,
-.portal-main .guide-section,
-.portal-main .chatprefs,
-.portal-main .chatwindow,
-.portal-main .auth-section .panel,
-.portal-main .stat,
-.portal-right .premium-card,
-.portal-main .panel,
-.portal-main .guide{
-  position:relative!important;
-  isolation:isolate;
+/* Forest ornaments v2 — stronger outside every card, subtle inside; layout untouched */
+.portal-sidecard,.portal-mid .statpanel,.portal-right .newsbox,.portal-right #team .panel,.portal-main .feature,.portal-main .heroes-preview,.portal-main .guide-section,.portal-main .chatprefs,.portal-main .chatwindow,.portal-main .auth-section .panel,.portal-main .stat,.portal-right .premium-card,.portal-main .panel,.portal-main .guide{position:relative!important;isolation:isolate}
+.portal-sidecard::after,.portal-mid .statpanel::after,.portal-right .newsbox::after,.portal-right #team .panel::after,.portal-main .feature::after,.portal-main .heroes-preview::after,.portal-main .guide-section::after,.portal-main .chatprefs::after,.portal-main .chatwindow::after,.portal-main .auth-section .panel::after,.portal-main .stat::after,.portal-right .premium-card::after,.portal-main .panel::after,.portal-main .guide::after{
+content:"";position:absolute;inset:-15px;z-index:3;border-radius:inherit;pointer-events:none;opacity:.96;
+background:
+radial-gradient(ellipse at 0% 50%,#a855f755 0,transparent 23%),
+radial-gradient(ellipse at 100% 50%,#8b5cf655 0,transparent 23%),
+url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 300' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23b879ff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 150 C-3 120 15 91 37 75 C62 57 57 29 79 10 M13 151 C-5 183 18 211 42 225 C65 239 60 270 86 290 M623 150 C643 120 625 91 603 75 C578 57 583 29 561 10 M627 151 C645 183 622 211 598 225 C575 239 580 270 554 290'/%3E%3Cpath d='M20 151 C52 143 51 116 71 101 M20 151 C52 159 53 185 73 201 M620 151 C588 143 589 116 569 101 M620 151 C588 159 587 185 567 201' stroke='%23d8b4fe' stroke-width='2'/%3E%3Cpath d='M5 8 H42 M5 8 V45 M635 8 H598 M635 8 V45 M5 292 H42 M5 292 V255 M635 292 H598 M635 292 V255' stroke-width='2.5'/%3E%3C/g%3E%3Cg fill='%239333ea' stroke='%23e9d5ff' stroke-width='1.5'%3E%3Cpath d='M37 76 C9 72 5 48 15 32 C39 37 51 55 37 76Z M65 43 C54 17 70 3 91 5 C95 29 82 43 65 43Z M43 224 C14 229 4 208 11 188 C35 188 50 204 43 224Z M70 260 C50 281 29 271 25 250 C47 239 65 244 70 260Z M603 76 C631 72 635 48 625 32 C601 37 589 55 603 76Z M575 43 C586 17 570 3 549 5 C545 29 558 43 575 43Z M597 224 C626 229 636 208 629 188 C605 188 590 204 597 224Z M570 260 C590 281 611 271 615 250 C593 239 575 244 570 260Z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23c084fc' stroke-width='1.5' opacity='.9'%3E%3Cpath d='M80 10 C104 33 101 56 83 70 M86 290 C110 267 108 244 89 230 M560 10 C536 33 539 56 557 70 M554 290 C530 267 532 244 551 230'/%3E%3C/g%3E%3C/svg%3E");
+background-size:100% 100%,100% 100%,100% 100%;background-repeat:no-repeat;
+box-shadow:0 0 19px #a855f755,inset 0 0 0 1px #d8b4fe66;mix-blend-mode:screen
 }
-.portal-sidecard::after,
-.portal-mid .statpanel::after,
-.portal-right .newsbox::after,
-.portal-right #team .panel::after,
-.portal-main .feature::after,
-.portal-main .heroes-preview::after,
-.portal-main .guide-section::after,
-.portal-main .chatprefs::after,
-.portal-main .chatwindow::after,
-.portal-main .auth-section .panel::after,
-.portal-main .stat::after,
-.portal-right .premium-card::after,
-.portal-main .panel::after,
-.portal-main .guide::after{
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:3;
-  border-radius:inherit;
-  pointer-events:none;
-  opacity:.88;
-  background:
-    radial-gradient(ellipse at 0% 0%,#a855f733 0,transparent 25%),
-    radial-gradient(ellipse at 100% 100%,#8b5cf633 0,transparent 27%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 260' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='%23a879e8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' opacity='.78'%3E%3Cpath d='M2 88 C32 82 27 49 52 35 S85 24 102 3 M10 118 C42 111 43 79 66 66 S91 60 112 38 M598 172 C565 169 565 207 540 222 S505 236 489 258 M590 142 C558 146 551 179 529 190 S501 198 481 222'/%3E%3Cpath d='M5 20 C28 30 31 53 27 72 M595 242 C570 228 569 205 575 187' stroke='%23c084fc' stroke-width='1.5'/%3E%3C/g%3E%3Cg fill='%237c3aed' stroke='%23d8b4fe' stroke-width='1.3' opacity='.9'%3E%3Cpath d='M43 58 C20 54 17 36 22 25 C40 28 51 41 43 58Z M65 42 C58 21 70 10 86 8 C89 25 81 39 65 42Z M57 91 C35 83 35 68 42 57 C60 63 67 78 57 91Z M548 207 C571 204 582 218 580 233 C561 238 548 228 548 207Z M524 226 C526 245 512 254 495 252 C495 235 506 225 524 226Z M554 178 C576 171 588 183 588 198 C570 206 556 195 554 178Z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23c084fc' stroke-width='1' opacity='.75'%3E%3Cpath d='M3 5 H33 M3 5 V34 M597 255 H567 M597 255 V226 M3 255 H32 M3 255 V226 M597 5 H568 M597 5 V34'/%3E%3C/g%3E%3C/svg%3E");
-  background-size:100% 100%,100% 100%,100% 100%;
-  background-repeat:no-repeat;
-  box-shadow:inset 0 0 0 1px #b78ae633,inset 0 0 22px #8b5cf61a;
-  mix-blend-mode:screen;
-}
-.portal-sidecard::after,
-.portal-mid .statpanel::after,
-.portal-right .newsbox::after,
-.portal-right #team .panel::after,
-.portal-main .feature::after,
-.portal-main .heroes-preview::after,
-.portal-main .guide-section::after,
-.portal-main .chatprefs::after,
-.portal-main .chatwindow::after,
-.portal-main .auth-section .panel::after,
-.portal-main .stat::after,
-.portal-right .premium-card::after,
-.portal-main .panel::after,
-.portal-main .guide::after{
-  /* Keep ornaments vivid at the edges while leaving text and controls readable. */
-  opacity:.78;
-}
+.portal-sidecard::after,.portal-mid .statpanel::after,.portal-right .newsbox::after,.portal-right #team .panel::after,.portal-main .feature::after,.portal-main .heroes-preview::after,.portal-main .guide-section::after,.portal-main .chatprefs::after,.portal-main .chatwindow::after,.portal-main .auth-section .panel::after,.portal-main .stat::after,.portal-right .premium-card::after,.portal-main .panel::after,.portal-main .guide::after{opacity:.94}
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
