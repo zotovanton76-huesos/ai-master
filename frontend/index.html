@@ -926,6 +926,9 @@ function toggleRecentMatches(holder,d){
  });
  document.body.append(layer);
  holder.classList.add('is-expanded');
+ holder.style.maxHeight='calc(100vh - '+Math.max(16,Math.max(8,holderRect.top)+16)+'px)';
+ holder.style.overflowY='auto';
+ holder.style.boxSizing='border-box';
  layer.append(holder);
  panel.__recentEscapeHandler=e=>{if(e.key==='Escape'){closeRecentMatches();updateMainSteamStats(d)}};
  document.addEventListener('keydown',panel.__recentEscapeHandler);
