@@ -10,6 +10,7 @@ DB=os.getenv("DATABASE_PATH","ai_master.db")
 KEY=os.getenv("GEMINI_API_KEY","")
 MODEL=os.getenv("GEMINI_MODEL","gemini-3.5-flash-lite")
 SECRET=os.getenv("APP_SECRET","")
+STEAM_API_KEY=os.getenv("STEAM_API_KEY","")
 app=FastAPI(title="DOTA MASTER API")
 allowed_origins=[x.strip() for x in os.getenv("CORS_ORIGINS","http://localhost:8080").split(",") if x.strip()]
 allowed_origins.append("https://zotovanton76-huesos.github.io")
@@ -87,6 +88,67 @@ async def steam_callback(request:Request):
   access=token(u["id"])
  target=FRONTEND_URL+("?" if "?" not in FRONTEND_URL else "&")+urllib.parse.urlencode({"steam_token":access,"steam_id":steam_id})
  return RedirectResponse(target,status_code=303)
+
+def fetch_json(url):
+ req=urllib.request.Request(url,headers={"User-Agent":"TohaDota2/1.0"})
+ with urllib.request.urlopen(req,timeout=12) as response:
+  return __import__("json").loads(response.read().decode("utf-8"))
+
+def dota_rank(rank_tier):
+ if not rank_tier: return "Не откалиброван"
+ medal={1:"Рекрут",2:"Страж",3:"Рыцарь",4:"Герой",5:"Легенда",6:"Властелин",7:"Божество",8:"Титан"}.get(int(rank_tier)//10)
+ if not medal: return "Неизвестно"
+ stars=int(rank_tier)%10
+ return medal if medal=="Титан" else medal+" "+str(max(1,stars))
+
+@app.get("/api/steam/profile")
+def steam_profile(authorization:Optional[str]=Header(None)):
+ u=user(authorization)
+ steam_id=u["email"].removeprefix("steam_").removesuffix("@steam.tohadota2.local")
+ profile={}
+ wins=losses=0
+ rank_tier=None
+ try:
+  od=fetch_json("https://api.opendota.com/api/players/"+steam_id)
+  profile=od.get("profile") or {}
+  rank_tier=od.get("rank_tier")
+ except Exception:
+  pass
+ try:
+  wl=fetch_json("https://api.opendota.com/api/players/"+steam_id+"/wl")
+  wins=int(wl.get("win") or 0); losses=int(wl.get("lose") or 0)
+ except Exception:
+  pass
+ steam_level=None
+ if STEAM_API_KEY:
+  try:
+   summary=fetch_json("https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key="+urllib.parse.quote(STEAM_API_KEY)+"&steamids="+steam_id)
+   players=summary.get("response",{}).get("players",[])
+   if players:
+    p=players[0]
+    profile["personaname"]=p.get("personaname") or profile.get("personaname")
+    profile["avatarfull"]=p.get("avatarfull") or profile.get("avatarfull")
+    profile["profileurl"]=p.get("profileurl") or profile.get("profileurl")
+   level=fetch_json("https://api.steampowered.com/IPlayerService/GetSteamLevel/v1/?key="+urllib.parse.quote(STEAM_API_KEY)+"&steamid="+steam_id)
+   steam_level=level.get("response",{}).get("player_level")
+  except Exception:
+   steam_level=None
+ total=wins+losses
+ return {
+  "steam_id":steam_id,
+  "name":profile.get("personaname") or "Игрок Steam",
+  "avatar":profile.get("avatarfull") or profile.get("avatarmedium") or "",
+  "profile_url":profile.get("profileurl") or "https://steamcommunity.com/profiles/"+steam_id,
+  "steam_level":steam_level,
+  "rank":dota_rank(rank_tier),
+  "rank_tier":rank_tier,
+  "wins":wins,
+  "losses":losses,
+  "matches":total,
+  "winrate":round(wins*100/total,1) if total else None,
+  "stats_available":bool(total or rank_tier),
+  "steam_api_key_configured":bool(STEAM_API_KEY)
+ }
 
 @app.get("/api/health")
 def health(): return {"status":"ok","gemini_configured":bool(KEY),"model":MODEL}
