@@ -1001,7 +1001,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
       if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
       const range = document.createRange();
       for (let i = 0; i < text.length && points.length < 220; i++) {
-        if (/\\s/.test(text[i])) continue;
+        if (/\s/.test(text[i])) continue;
         try {
           range.setStart(node, i);
           range.setEnd(node, i + 1);
