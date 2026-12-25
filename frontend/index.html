@@ -810,13 +810,14 @@ body::before{
 }
 #recentMatchesLayer{
  position:fixed!important;z-index:2147483001!important;
- display:block!important;overflow:visible!important;
+ display:block!important;height:calc(100vh - 24px)!important;
+ max-height:none!important;overflow:hidden!important;
  pointer-events:auto!important;box-sizing:border-box!important;
 }
 #recentMatchesLayer #profileRecentMatches{
  position:relative!important;inset:auto!important;
- display:block!important;width:100%!important;max-width:none!important;
- max-height:100%!important;overflow-y:auto!important;
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:none!important;max-height:100%!important;overflow-y:auto!important;
  margin:0!important;padding:14px!important;box-sizing:border-box!important;
  border:1px solid #687080!important;border-radius:0 0 12px 12px!important;
  background:linear-gradient(145deg,#202633,#121824)!important;
@@ -921,8 +922,8 @@ function toggleRecentMatches(holder,d){
  Object.assign(layer.style,{
   position:'fixed',left:Math.max(8,panelRect.left)+'px',
   top:Math.max(8,holderRect.top)+'px',width:panelRect.width+'px',
-  maxHeight:'calc(100vh - '+Math.max(16,Math.max(8,holderRect.top)+16)+'px)',
-  overflow:'hidden',boxSizing:'border-box',zIndex:'2147483001'
+  height:'calc(100vh - '+Math.max(16,Math.max(8,holderRect.top)+16)+'px)',
+  maxHeight:'none',overflow:'hidden',boxSizing:'border-box',zIndex:'2147483001'
  });
  document.body.append(layer);
  holder.classList.add('is-expanded');
