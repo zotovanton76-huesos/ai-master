@@ -119,11 +119,20 @@ def steam_profile(authorization:Optional[str]=Header(None)):
   rank_tier=od.get("rank_tier")
  except Exception:
   pass
+ stats_pending=False
  try:
   wl=fetch_json("https://api.opendota.com/api/players/"+account_id+"/wl")
   wins=int(wl.get("win") or 0); losses=int(wl.get("lose") or 0)
  except Exception:
   pass
+ # Если OpenDota ещё не обработала профиль, просим её поставить обновление в очередь.
+ if wins+losses==0:
+  try:
+   req=urllib.request.Request("https://api.opendota.com/api/request/"+account_id,data=b"",headers={"User-Agent":"TohaDota2/1.0"},method="POST")
+   with urllib.request.urlopen(req,timeout=8) as response:
+    stats_pending=response.status in (200,201,202)
+  except Exception:
+   stats_pending=False
  steam_level=None
  if STEAM_API_KEY:
   try:
@@ -152,6 +161,7 @@ def steam_profile(authorization:Optional[str]=Header(None)):
   "matches":total,
   "winrate":round(wins*100/total,1) if total else None,
   "stats_available":bool(total or rank_tier),
+  "stats_pending":stats_pending,
   "steam_api_key_configured":bool(STEAM_API_KEY)
  }
 
