@@ -635,6 +635,63 @@ nav a.active:hover{background:linear-gradient(105deg,#6b21a8,#a855f7)!important;
 #bountyCompanion.is-launched canvas{visibility:visible!important;opacity:1!important}
 #bountyCompanion.is-launched:after{left:25%;right:25%;height:5px}
 @media(max-width:720px){#bountyCompanion{width:54px;height:54px;top:-58px;right:8px}#bountyCompanion .bh-hint{right:58px;top:0}#bountyCompanion.is-launched{width:34px;height:34px}}
+
+/* Resting Bounty Hunter: lying on the greeting bubble with a thought cloud */
+.portal-main #assistant .messages .bubble:first-child{
+  position:relative!important;
+  min-height:62px!important;
+  padding-right:104px!important;
+}
+.portal-main #assistant #bountyCompanion{
+  top:20px!important;
+  right:28px!important;
+  width:78px!important;
+  height:54px!important;
+  transform:none!important;
+  animation:bh-sleep-breathe 3.8s ease-in-out infinite;
+}
+.portal-main #assistant #bountyCompanion canvas{
+  width:78px!important;
+  height:54px!important;
+  transform:rotate(90deg) scale(.88);
+  transform-origin:50% 50%;
+}
+.portal-main #assistant #bountyCompanion .bh-hint{
+  right:76px!important;
+  top:-15px!important;
+  padding:8px 12px!important;
+  border-radius:18px!important;
+  transform:none!important;
+  background:#21172e!important;
+  border:1px solid #c084fc!important;
+  box-shadow:0 3px 16px #a855f766!important;
+}
+.portal-main #assistant #bountyCompanion .bh-hint:before,
+.portal-main #assistant #bountyCompanion .bh-hint:after{
+  content:""!important;
+  position:absolute!important;
+  display:block!important;
+  border:1px solid #c084fc!important;
+  border-radius:50%!important;
+  background:#21172e!important;
+}
+.portal-main #assistant #bountyCompanion .bh-hint:before{
+  width:8px!important;height:8px!important;right:-8px!important;bottom:-8px!important;
+}
+.portal-main #assistant #bountyCompanion .bh-hint:after{
+  width:5px!important;height:5px!important;right:-14px!important;bottom:-17px!important;
+  transform:none!important;
+}
+@keyframes bh-sleep-breathe{
+  0%,100%{translate:0 0}
+  50%{translate:0 2px}
+}
+@media(max-width:720px){
+  .portal-main #assistant #bountyCompanion{top:20px!important;right:12px!important;width:66px!important;height:48px!important}
+  .portal-main #assistant #bountyCompanion canvas{width:66px!important;height:48px!important}
+  .portal-main #assistant #bountyCompanion .bh-hint{right:62px!important;top:-17px!important}
+}
+
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
