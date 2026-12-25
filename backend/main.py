@@ -128,6 +128,45 @@ def steam_profile(authorization:Optional[str]=Header(None)):
   wins=int(wl.get("win") or 0); losses=int(wl.get("lose") or 0)
  except Exception as e:
   opendota_wl_error=type(e).__name__+": "+str(e)[:220]
+ recent_matches=[]
+ recent_matches_error=None
+ average_kda=None
+ estimated_mmr=None
+ try:
+  estimate=od.get("mmr_estimate") or {}
+  estimated_mmr=estimate.get("estimate") or profile.get("solo_competitive_rank") or profile.get("competitive_rank")
+  raw_matches=fetch_json("https://api.opendota.com/api/players/"+account_id+"/recentMatches")
+  hero_rows=fetch_json("https://api.opendota.com/api/heroStats")
+  hero_map={int(h.get("id")):h for h in hero_rows if h.get("id") is not None}
+  total_kills=total_deaths=total_assists=0
+  for m in raw_matches[:10]:
+   hero=hero_map.get(int(m.get("hero_id") or 0),{})
+   won=(bool(m.get("radiant_win")) and int(m.get("player_slot",0))<128) or (not bool(m.get("radiant_win")) and int(m.get("player_slot",0))>=128)
+   recent_matches.append({
+    "match_id":m.get("match_id"),
+    "hero_id":m.get("hero_id"),
+    "hero_name":hero.get("localized_name") or "Неизвестный герой",
+    "hero_icon":"https://cdn.cloudflare.steamstatic.com"+(hero.get("img") or ""),
+    "win":won,
+    "duration":m.get("duration"),
+    "start_time":m.get("start_time"),
+    "kills":int(m.get("kills") or 0),
+    "deaths":int(m.get("deaths") or 0),
+    "assists":int(m.get("assists") or 0),
+    "last_hits":int(m.get("last_hits") or 0),
+    "gold_per_min":int(m.get("gold_per_min") or 0),
+    "xp_per_min":int(m.get("xp_per_min") or 0),
+    "hero_damage":int(m.get("hero_damage") or 0),
+    "tower_damage":int(m.get("tower_damage") or 0),
+    "game_mode":m.get("game_mode")
+   })
+   total_kills+=int(m.get("kills") or 0)
+   total_deaths+=int(m.get("deaths") or 0)
+   total_assists+=int(m.get("assists") or 0)
+  if recent_matches:
+   average_kda=round((total_kills+total_assists)/max(1,total_deaths),2)
+ except Exception as e:
+  recent_matches_error=type(e).__name__+": "+str(e)[:220]
  # Если OpenDota ещё не обработала профиль, просим её поставить обновление в очередь.
  if wins+losses==0:
   try:
@@ -165,12 +204,60 @@ def steam_profile(authorization:Optional[str]=Header(None)):
   "matches":total,
   "winrate":round(wins*100/total,1) if total else None,
   "stats_available":bool(total or rank_tier),
+  "estimated_mmr":estimated_mmr,
+  "average_kda":average_kda,
+  "recent_matches":recent_matches,
+  "recent_matches_error":recent_matches_error,
   "stats_pending":stats_pending,
   "opendota_profile_error":opendota_profile_error,
   "opendota_wl_error":opendota_wl_error,
   "opendota_request_error":opendota_request_error,
   "steam_api_key_configured":bool(STEAM_API_KEY)
  }
+
+
+@app.get("/api/steam/match/{match_id}")
+def steam_match_detail(match_id:str,authorization:Optional[str]=Header(None)):
+ u=user(authorization)
+ steam_id=u["email"].removeprefix("steam_").removesuffix("@steam.tohadota2.local")
+ try:
+  account_id=int(steam_id)-76561197960265728
+  mid=int(match_id)
+  if mid<=0: raise ValueError()
+ except (TypeError,ValueError):
+  raise HTTPException(400,"Некорректный ID матча")
+ try:
+  data=fetch_json("https://api.opendota.com/api/matches/"+str(mid))
+ except Exception as e:
+  raise HTTPException(502,"Не удалось загрузить матч OpenDota: "+str(e)[:180])
+ players=data.get("players") or []
+ mine=next((p for p in players if p.get("account_id")==account_id),None)
+ if not mine:
+  raise HTTPException(404,"Матч не найден в истории этого Steam-аккаунта")
+ radiant_win=bool(data.get("radiant_win"))
+ won=(radiant_win and int(mine.get("player_slot",0))<128) or (not radiant_win and int(mine.get("player_slot",0))>=128)
+ hero_id=mine.get("hero_id")
+ try:
+  hero_rows=fetch_json("https://api.opendota.com/api/heroStats")
+  hero=next((h for h in hero_rows if h.get("id")==hero_id),{})
+ except Exception:
+  hero={}
+ return {
+  "match_id":mid,"win":won,"radiant_win":radiant_win,
+  "duration":data.get("duration"),"start_time":data.get("start_time"),
+  "game_mode":data.get("game_mode"),"lobby_type":data.get("lobby_type"),
+  "hero_id":hero_id,"hero_name":hero.get("localized_name") or "Герой",
+  "hero_icon":"https://cdn.cloudflare.steamstatic.com"+(hero.get("img") or ""),
+  "kills":mine.get("kills",0),"deaths":mine.get("deaths",0),"assists":mine.get("assists",0),
+  "last_hits":mine.get("last_hits",0),"denies":mine.get("denies",0),
+  "gold_per_min":mine.get("gold_per_min",0),"xp_per_min":mine.get("xp_per_min",0),
+  "hero_damage":mine.get("hero_damage",0),"tower_damage":mine.get("tower_damage",0),
+  "hero_healing":mine.get("hero_healing",0),"level":mine.get("level",0),
+  "item_0":mine.get("item_0",0),"item_1":mine.get("item_1",0),"item_2":mine.get("item_2",0),
+  "item_3":mine.get("item_3",0),"item_4":mine.get("item_4",0),"item_5":mine.get("item_5",0),
+  "player_name":mine.get("personaname") or "Ты"
+ }
+
 
 @app.get("/api/health")
 def health(): return {"status":"ok","gemini_configured":bool(KEY),"model":MODEL}
