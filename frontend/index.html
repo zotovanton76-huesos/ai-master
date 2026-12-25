@@ -721,12 +721,14 @@ body::before{
 }
 .banner:before{display:none !important}
 
-/* Final banner image override — user supplied Pinterest image */
+/* Restore the previous Dota banner and remove oversized hero cutouts */
 .portal-main .banner{
-  background:linear-gradient(90deg,#080a12 0%,#080a12c9 30%,#080a1250 68%,#080a1220 100%),url('https://i.pinimg.com/originals/6b/6f/ce/6b6fce4321be03acc8cd6b080f6a754f.jpg') center 42%/cover no-repeat !important;
+  background:linear-gradient(90deg,#080a12 0%,#080a12c9 30%,#080a1250 68%,#080a1220 100%),url('https://ru5-files.vgtimes.ru/gallery/main/186351/dota2-concept-art1.webp') center 42%/cover no-repeat !important;
   background-color:#080a12 !important;
 }
-.portal-main .banner:before{display:none !important}
+.portal-main .banner:before{display:none !important;background:none !important}
+.banner-roster{display:none !important}
+.dota-wallpaper img{display:none !important}
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
