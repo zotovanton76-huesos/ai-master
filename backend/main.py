@@ -105,17 +105,22 @@ def dota_rank(rank_tier):
 def steam_profile(authorization:Optional[str]=Header(None)):
  u=user(authorization)
  steam_id=u["email"].removeprefix("steam_").removesuffix("@steam.tohadota2.local")
+ # OpenDota принимает 32-битный account_id, а Steam OpenID возвращает 64-битный SteamID.
+ try:
+  account_id=str(int(steam_id)-76561197960265728)
+ except (TypeError,ValueError):
+  raise HTTPException(400,"Некорректный Steam ID")
  profile={}
  wins=losses=0
  rank_tier=None
  try:
-  od=fetch_json("https://api.opendota.com/api/players/"+steam_id)
+  od=fetch_json("https://api.opendota.com/api/players/"+account_id)
   profile=od.get("profile") or {}
   rank_tier=od.get("rank_tier")
  except Exception:
   pass
  try:
-  wl=fetch_json("https://api.opendota.com/api/players/"+steam_id+"/wl")
+  wl=fetch_json("https://api.opendota.com/api/players/"+account_id+"/wl")
   wins=int(wl.get("win") or 0); losses=int(wl.get("lose") or 0)
  except Exception:
   pass
