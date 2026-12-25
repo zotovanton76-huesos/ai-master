@@ -798,23 +798,43 @@ body::before{
 .profile-recent-matches.is-expanded{border-top:1px solid #596273;border-radius:0;padding:12px 0 0;background:transparent;box-shadow:none}
 @media(max-width:700px){.profile-recent-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.profile-recent-icon .recent-hero-name{font-size:9px}}
 
-/* Recent matches: keep the five-match preview inside its card; expanded card overlays lower content. */
-@media(min-width:721px){
-  .portal-mid{align-items:start!important}
-  .portal-mid>#profile{
-    height:auto!important;
-    min-height:0!important;
-    max-height:none!important;
-    align-self:start!important;
-    overflow:visible!important;
-  }
+
+/* Expanded match list is a separate overlay; the statistics card never moves. */
+#recentMatchesBackdrop{
+ position:fixed!important;inset:0!important;
+ background:rgba(3,5,12,.82)!important;
+ -webkit-backdrop-filter:blur(5px)!important;
+ backdrop-filter:blur(5px)!important;
+ z-index:10000!important;
 }
 #profile.recent-overlay-open{
-  height:auto!important;
-  min-height:0!important;
-  max-height:calc(100vh - 24px)!important;
-  overflow-y:auto!important;
-  box-sizing:border-box!important;
+ position:relative!important;
+ z-index:10001!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ overflow:visible!important;
+ transform:none!important;
+}
+#profile.recent-overlay-open #profileRecentMatches.is-expanded{
+ position:absolute!important;
+ left:-1px!important;right:-1px!important;top:calc(100% - 1px)!important;
+ z-index:10002!important;
+ box-sizing:border-box!important;
+ max-height:calc(100vh - 180px)!important;
+ overflow-y:auto!important;
+ padding:13px!important;margin:0!important;
+ border:1px solid #596273!important;
+ border-top:1px solid #596273!important;
+ border-radius:0 0 10px 10px!important;
+ background:linear-gradient(145deg,#202633,#121824)!important;
+ box-shadow:0 18px 60px #000e!important;
+}
+#profile.recent-overlay-open #profileRecentMatches .profile-recent-grid{
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+ row-gap:10px!important;
+}
+@media(max-width:700px){
+ #profile.recent-overlay-open #profileRecentMatches.is-expanded{max-height:calc(100vh - 140px)!important}
+ #profile.recent-overlay-open #profileRecentMatches .profile-recent-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 
 </style></head>
@@ -871,11 +891,7 @@ function closeRecentMatches(){
  if(!holder||!panel||!panel.__recentOverlayOpen)return;
  holder.classList.remove('is-expanded');
  panel.classList.remove('recent-overlay-open');
- if(panel.__recentOriginalStyle===null)panel.removeAttribute('style');else panel.setAttribute('style',panel.__recentOriginalStyle);
- panel.__recentOriginalStyle=null;
  const backdrop=$('recentMatchesBackdrop');if(backdrop)backdrop.remove();
- document.body.style.overflow=panel.__recentPreviousOverflow||'';
- panel.__recentPreviousOverflow='';
  document.removeEventListener('keydown',panel.__recentEscapeHandler);
  panel.__recentEscapeHandler=null;
  panel.__recentOverlayOpen=false;
@@ -888,17 +904,12 @@ function toggleRecentMatches(holder,d){
   updateMainSteamStats(d);
   return;
  }
- const rect=panel.getBoundingClientRect();
- panel.__recentOriginalStyle=panel.getAttribute('style');
- panel.__recentPreviousOverflow=document.body.style.overflow;
  panel.__recentOverlayOpen=true;
  const backdrop=document.createElement('div');backdrop.id='recentMatchesBackdrop';
  backdrop.addEventListener('click',()=>{closeRecentMatches();updateMainSteamStats(d)});
  document.body.append(backdrop);
  holder.classList.add('is-expanded');
  panel.classList.add('recent-overlay-open');
- Object.assign(panel.style,{position:'fixed',left:Math.max(8,rect.left)+'px',top:Math.max(8,rect.top)+'px',width:rect.width+'px',maxHeight:'calc(100vh - '+Math.max(16,Math.max(8,rect.top)+16)+'px)',overflowY:'auto',zIndex:'10001',margin:'0',boxSizing:'border-box'});
- document.body.style.overflow='hidden';
  panel.__recentEscapeHandler=e=>{if(e.key==='Escape'){closeRecentMatches();updateMainSteamStats(d)}};
  document.addEventListener('keydown',panel.__recentEscapeHandler);
  updateMainSteamStats(d);
