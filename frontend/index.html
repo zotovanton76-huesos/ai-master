@@ -1056,19 +1056,19 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
 
   function beginJump(x, y, duration = 680) {
     if (!launched || fallState) return;
-    const dx = x - currentX;
-    if (Math.abs(dx) > 2) {
-      facing = dx < 0 ? -1 : 1;
+    const deltaX = x - currentX;
+    if (Math.abs(deltaX) > 2) {
+      facing = deltaX < 0 ? -1 : 1;
       pivot.rotation.y = facing > 0 ? 0.55 : -0.55;
     }
     // Custom hop: keep the landing point very close, never leap across the page.
     const width = mascot.offsetWidth || 39, height = mascot.offsetHeight || 39;
-    const dx = THREE.MathUtils.clamp(x - currentX, -24, 24);
+    const hopX = THREE.MathUtils.clamp(deltaX, -24, 24);
     const dy = THREE.MathUtils.clamp(y - currentY, -16, 16);
     setAction(jumpClip || idleClip || runClip);
     jumpState = {
       fromX: currentX, fromY: currentY,
-      toX: THREE.MathUtils.clamp(currentX + dx, 6, Math.max(6, window.innerWidth - width - 6)),
+      toX: THREE.MathUtils.clamp(currentX + hopX, 6, Math.max(6, window.innerWidth - width - 6)),
       toY: THREE.MathUtils.clamp(currentY + dy, 82, Math.max(82, window.innerHeight - height - 12)),
       start: performance.now(), duration: THREE.MathUtils.clamp(duration, 520, 680),
       arc: 7
