@@ -775,20 +775,29 @@ body::before{
 .match-loading{padding:22px;text-align:center;color:#aab3c3;font-size:11px}
 @media(max-width:500px){.match-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-.profile-recent-matches{margin-top:16px;padding-top:13px;border-top:1px solid #ffffff18}
-.profile-recent-heading{font-size:10px;font-weight:900;letter-spacing:1.1px;color:#c9b0f2;margin-bottom:10px}
-.profile-recent-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.profile-recent-icon{position:relative;display:block;width:100%;aspect-ratio:16/10;border:1px solid #ffffff22;border-radius:9px;padding:0;background:#0b101a;overflow:hidden;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
+.profile-recent-matches{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff18;min-width:0;overflow:hidden}
+.profile-recent-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:10px;font-weight:900;letter-spacing:1.1px;color:#c9b0f2;margin-bottom:10px}
+.profile-recent-toggle{flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;border:1px solid #ffffff20;border-radius:7px;background:#ffffff08;color:#d8c4f5;font-size:19px;line-height:1;cursor:pointer;transition:transform .2s,background .2s}
+.profile-recent-toggle:hover{background:#a855f722;border-color:#a855f7}
+.profile-recent-toggle[aria-expanded="true"]{transform:rotate(90deg)}
+.profile-recent-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;min-width:0}
+.profile-recent-icon{position:relative;display:block;min-width:0;width:100%;aspect-ratio:16/10;border:1px solid #ffffff22;border-radius:8px;padding:0;background:#0b101a;overflow:hidden;cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s}
 .profile-recent-icon img{width:100%;height:100%;display:block;object-fit:cover}
-.profile-recent-icon:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:#a855f7}
+.profile-recent-icon:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:#35c982}
 .profile-recent-icon.loss:after{background:#ef626c}
-.profile-recent-icon:hover{transform:translateY(-3px) scale(1.035);z-index:2;border-color:#c084fc;box-shadow:0 7px 22px #0008}
+.profile-recent-icon:hover{transform:translateY(-2px);z-index:2;border-color:#65e2a7;box-shadow:0 7px 22px #0008}
 .profile-recent-icon .recent-kda{position:absolute;right:4px;top:4px;padding:3px 5px;border-radius:4px;background:#05070dcc;color:#fff;font-size:9px;font-weight:850}
 .profile-recent-icon .recent-result{position:absolute;left:5px;top:5px;padding:3px 5px;border-radius:4px;background:#05070dcc;color:#65e2a7;font-size:8px;font-weight:900}
 .profile-recent-icon.loss .recent-result{color:#ff858c}
 .profile-recent-icon .recent-hero-name{position:absolute;left:0;right:0;bottom:5px;padding:12px 5px 4px;background:linear-gradient(transparent,#05070df0);color:#fff;font-size:10px;font-weight:800;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .profile-recent-matches .recent-match-empty{font-size:11px;color:#8d9ab0;padding:6px 0}
-@media(max-width:700px){.profile-recent-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.profile-recent-icon .recent-hero-name{font-size:9px}}
+body.recent-expanded{overflow:hidden}
+body.recent-expanded:before{content:"";position:fixed;inset:0;z-index:998;background:#02040bdc;backdrop-filter:blur(7px)}
+body.recent-expanded #profile{position:fixed;z-index:999;left:50%;top:50%;transform:translate(-50%,-50%);width:min(900px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:22px;border:1px solid #a855f799;box-shadow:0 24px 90px #000e}
+body.recent-expanded .profile-recent-matches{overflow:visible}
+body.recent-expanded .profile-recent-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+body.recent-expanded .profile-recent-icon{aspect-ratio:16/10}
+@media(max-width:700px){.profile-recent-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.profile-recent-icon .recent-hero-name{font-size:9px}body.recent-expanded #profile{padding:14px}body.recent-expanded .profile-recent-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
@@ -847,7 +856,11 @@ function updateMainSteamStats(d){
  const hint=$('steamHint');if(hint)hint.textContent='Steam подключён · '+(d.name||'Игрок')+' · ID '+d.steam_id+' · статистика OpenDota';
  const holder=$('profileRecentMatches'),recent=Array.isArray(d.recent_matches)?d.recent_matches:[];
  if(holder){
-  holder.innerHTML='<div class="profile-recent-heading">ПОСЛЕДНИЕ МАТЧИ · '+recent.length+'</div>'+(recent.length?'<div class="profile-recent-grid">'+recent.map(m=>'<button class="profile-recent-icon '+(m.win?'win':'loss')+'" data-match-id="'+escapeSteamText(m.match_id)+'" title="'+escapeSteamText(m.hero_name)+' · '+(m.win?'Победа':'Поражение')+' · '+m.kills+'/'+m.deaths+'/'+m.assists+'"><img src="'+escapeSteamText(m.hero_icon||'')+'" alt="'+escapeSteamText(m.hero_name)+'" loading="lazy"><span class="recent-result">'+(m.win?'ПОБЕДА':'ПОРАЖЕНИЕ')+'</span><span class="recent-kda">'+m.kills+'/'+m.deaths+'/'+m.assists+'</span><span class="recent-hero-name">'+escapeSteamText(m.hero_name)+'</span></button>').join('')+'</div>':'<div class="recent-match-empty">'+(d.recent_matches_error?'История матчей временно недоступна.':'Матчи пока не найдены.')+'</div>');
+  const expanded=document.body.classList.contains('recent-expanded');
+  const shown=recent.slice(0,expanded?10:5);
+  holder.innerHTML='<div class="profile-recent-heading"><span>ПОСЛЕДНИЕ МАТЧИ · '+Math.min(recent.length,10)+'</span><button type="button" class="profile-recent-toggle" id="recentMatchesToggle" aria-label="Развернуть последние матчи" aria-expanded="'+expanded+'">›</button></div>'+(shown.length?'<div class="profile-recent-grid">'+shown.map(m=>'<button class="profile-recent-icon '+(m.win?'win':'loss')+'" data-match-id="'+escapeSteamText(m.match_id)+'" title="'+escapeSteamText(m.hero_name)+' · '+(m.win?'Победа':'Поражение')+' · '+m.kills+'/'+m.deaths+'/'+m.assists+'"><img src="'+escapeSteamText(m.hero_icon||'')+'" alt="'+escapeSteamText(m.hero_name)+'" loading="lazy"><span class="recent-result">'+(m.win?'ПОБЕДА':'ПОРАЖЕНИЕ')+'</span><span class="recent-kda">'+m.kills+'/'+m.deaths+'/'+m.assists+'</span><span class="recent-hero-name">'+escapeSteamText(m.hero_name)+'</span></button>').join('')+'</div>':'<div class="recent-match-empty">'+(d.recent_matches_error?'История матчей временно недоступна.':'Матчи пока не найдены.')+'</div>');
+  const toggle=$('recentMatchesToggle');
+  if(toggle)toggle.addEventListener('click',()=>{document.body.classList.toggle('recent-expanded');updateMainSteamStats(d)});
   holder.querySelectorAll('[data-match-id]').forEach(button=>button.addEventListener('click',()=>openMatchDetails(button.dataset.matchId)));
  }
 }
