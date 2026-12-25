@@ -746,12 +746,40 @@ body::before{
 .steam-user-rank{font-size:9px;font-weight:850;color:#d7b7ff;margin:8px 0 2px;line-height:1.3}
 .steam-user-link{display:block;margin-top:8px;text-align:center;padding:6px;border-radius:6px;background:#ffffff0a;border:1px solid #ffffff18;color:#c9b0f2;font-size:8px;font-weight:800}
 .steam-user-note{font-size:7px;color:#8793a8;line-height:1.35;margin-top:6px}
+
+/* Steam profile live stats and recent match strip */
+.recent-match-block{margin:8px 0 7px;padding:7px 0;border-top:1px solid #ffffff14;border-bottom:1px solid #ffffff14}
+.recent-match-title{font-size:8px;color:#aeb8ca;font-weight:850;letter-spacing:.25px;margin-bottom:6px}
+.recent-match-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.recent-match-icon{position:relative;display:block;width:100%;aspect-ratio:1;border:1px solid #ffffff20;border-radius:5px;padding:0;background:#0b101a;overflow:hidden;cursor:pointer}
+.recent-match-icon img{width:100%;height:100%;display:block;object-fit:cover}
+.recent-match-icon:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#a855f7}
+.recent-match-icon.loss:after{background:#ef626c}
+.recent-match-icon:hover{transform:scale(1.1);z-index:2;border-color:#c084fc}
+.recent-match-empty{font-size:7px;line-height:1.4;color:#8793a8}
+.match-modal{position:fixed;inset:0;z-index:1000;display:none;align-items:center;justify-content:center;padding:14px;background:#03050bdc;backdrop-filter:blur(8px)}
+.match-modal.open{display:flex}
+.match-modal-box{width:min(560px,100%);max-height:88vh;overflow:auto;background:linear-gradient(145deg,#171e2b,#0b1019);border:1px solid #a855f777;border-radius:14px;box-shadow:0 24px 90px #000c}
+.match-modal-head{display:flex;align-items:center;gap:12px;padding:14px;border-bottom:1px solid #ffffff18}
+.match-modal-head img{width:76px;height:54px;object-fit:cover;border-radius:7px}
+.match-modal-head h3{margin:0;font-size:15px}.match-modal-head p{margin:3px 0 0;color:#aab3c3;font-size:10px}
+.match-modal-close{margin-left:auto;border:1px solid #ffffff22;border-radius:7px;padding:6px 9px;background:#ffffff0b;color:white}
+.match-modal-body{padding:14px}
+.match-result{font-size:12px;font-weight:900;margin-bottom:12px}
+.match-result.win{color:#55d69e}.match-result.loss{color:#ff747d}
+.match-detail-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.match-detail-stat{padding:9px;border:1px solid #ffffff14;border-radius:8px;background:#ffffff06}
+.match-detail-stat b{display:block;font-size:16px}.match-detail-stat span{font-size:8px;color:#9ba8bc}
+.match-items{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.match-items img{width:34px;height:34px;border:1px solid #ffffff22;border-radius:6px;background:#0a0e16;object-fit:cover}
+.match-loading{padding:22px;text-align:center;color:#aab3c3;font-size:11px}
+@media(max-width:500px){.match-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
 <main class="wrap">
 <section class="hero"><div class="banner"><div class="bannerin"><div class="eyebrow">ТВОЙ ЛИЧНЫЙ ПОМОЩНИК В DOTA 2</div><h1>Играй умнее.<br><span>Побеждай чаще!</span></h1><p>Персональная статистика, советы AI-тренера, герои, новости и поиск команды — всё для твоей следующей победы.</p><div class="actions"><a class="btn" href="#assistant">Открыть AI-ассистента →</a><a class="btn ghost" href="#heroes">Все герои</a></div></div></div>
-<div class="rightgrid"><div class="statpanel" id="profile"><div class="paneltitle"><h2>◈ Твоя статистика</h2><span class="muted">После входа через Steam</span></div><div class="stats"><div class="stat"><b>—</b><small>MMR</small></div><div class="stat"><b>—</b><small>ВИНРЕЙТ</small></div><div class="stat"><b>—</b><small>KDA</small></div><div class="stat"><b>—</b><small>МАТЧИ</small></div></div><p class="muted" id="steamHint">Подключи Steam, чтобы увидеть личную статистику и анализ матчей.</p></div>
+<div class="rightgrid"><div class="statpanel" id="profile"><div class="paneltitle"><h2>◈ Твоя статистика</h2><span class="muted">После входа через Steam</span></div><div class="stats"><div class="stat"><b id="profileMmr">—</b><small>MMR</small></div><div class="stat"><b id="profileWinrate">—</b><small>ВИНРЕЙТ</small></div><div class="stat"><b id="profileKda">—</b><small>KDA</small></div><div class="stat"><b id="profileMatches">—</b><small>МАТЧИ</small></div></div><p class="muted" id="steamHint">Подключи Steam, чтобы увидеть личную статистику и анализ матчей.</p></div>
 <div class="newsbox" id="news"><div class="paneltitle"><h2>🔥 Последние новости</h2><a class="muted" href="https://www.dota2.com/news" target="_blank" rel="noopener">Все новости ↗</a></div><div class="newsmini"><img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react//home/announcements/patch_7_38.jpg" onerror="this.src='https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react//home/announcements/ti2023.jpg'" alt=""><div><b>Новости и обновления Dota 2</b><p>Официальные публикации, патчи и события.</p></div></div><p class="muted" id="newsUpdated">Подключаем официальную ленту новостей…</p></div></div></section>
 <section class="section"><div class="sectionhead"><div><div class="tag">ВСЁ ДЛЯ ТВОЕЙ ИГРЫ</div><h2>Твои игровые инструменты</h2></div><p>Одна платформа — от первого матча до высокого рейтинга.</p></div><div class="grid3">
 <div class="feature"><div class="ficon">✦</div><div><h3>AI-помощник</h3><p>Задавай вопросы по игре и получай понятные рекомендации.</p></div></div><div class="feature"><div class="ficon">⚔</div><div><h3>Контр-пики и драфт</h3><p>Подбирай героев под соперников и союзную команду.</p></div></div><div class="feature"><div class="ficon">◈</div><div><h3>Сборки предметов</h3><p>Ситуативные предметы и порядок покупки.</p></div></div><div class="feature"><div class="ficon">♜</div><div><h3>Персональный тренер</h3><p>Разбор твоих матчей и рекомендации по улучшению.</p></div></div><div class="feature"><div class="ficon">♧</div><div><h3>Поиск тиммейтов</h3><p>Подбор игроков по рейтингу, роли и региону.</p></div></div><div class="feature"><div class="ficon">🏆</div><div><h3>Прогресс игрока</h3><p>Следи за победами, любимыми героями и ростом MMR.</p></div></div></div></section>
@@ -794,6 +822,40 @@ function openHero(h){selectedHero=h;$('modalImg').src=heroImage(h);$('modalImg')
 function setLevel(level){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.level===level));const n=selectedHero.localized_name;const desc=selectedHero.roles.join(', ');const data={beginner:'Объясни '+n+' простыми словами для новичка: роль героя ('+desc+'), что делает каждая способность, как вести себя на линии, какие базовые предметы покупать, что прокачивать и какой простой план игры использовать. Не перегружай терминами.',intermediate:'Сделай подробный гайд среднего уровня по '+n+': сильные и слабые матчапы, против кого герой хорош и плох, как играть линию, ключевые тайминги, варианты прокачки и ситуационные предметы. Объясни выбор.',pro:'Раскрой продвинутые фишки '+n+' для опытного игрока: тонкости механик, комбинации, микромоменты, позиционирование, продвинутые тайминги, взаимодействия с предметами и ошибки на высоком уровне. Отделяй подтверждённые механики от советов.'};$('guideContent').innerHTML='<h3>'+({beginner:'Уровень: новичок',intermediate:'Уровень: средний',pro:'Уровень: профи'}[level])+'</h3><p>'+data[level]+'</p><p class="muted">Это задание можно отправить AI-ассистенту для получения полного гайда. Проверяй актуальность сборок относительно текущего патча.</p><button class="btn" id="askHero">Спросить AI об этом герое →</button>';$('askHero').addEventListener('click',()=>{$('chatMode').value='coach';$('chatInput').value=data[level];window.tohaPage?.('home');$('assistant').scrollIntoView({behavior:'smooth'});$('chatInput').focus()})}
 $('heroSearch').addEventListener('input',renderHeroes);$('heroAttr').addEventListener('change',renderHeroes);document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>selectedHero&&setLevel(b.dataset.level)));
 function escapeSteamText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function formatMatchDuration(value){const n=Number(value)||0;return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
+function updateMainSteamStats(d){
+ const set=(id,value)=>{const el=$(id);if(el)el.textContent=value};
+ set('profileMmr',d.estimated_mmr!=null?Number(d.estimated_mmr).toLocaleString('ru-RU'):(d.rank||'—'));
+ set('profileWinrate',d.winrate==null?'—':Number(d.winrate).toLocaleString('ru-RU')+'%');
+ set('profileKda',d.average_kda==null?'—':Number(d.average_kda).toFixed(2));
+ set('profileMatches',Number(d.matches||0).toLocaleString('ru-RU'));
+ $('steamHint').textContent='Steam подключён · '+(d.name||'Игрок')+' · ID '+d.steam_id+' · статистика OpenDota';
+}
+function ensureMatchModal(){
+ let modal=$('matchModal');if(modal)return modal;
+ modal=document.createElement('div');modal.id='matchModal';modal.className='match-modal';
+ modal.innerHTML='<div class="match-modal-box"><div class="match-modal-head" id="matchModalHead"><div class="match-loading">Загружаем матч…</div><button class="match-modal-close" id="matchModalClose">✕</button></div><div class="match-modal-body" id="matchModalBody"><div class="match-loading">Получаем подробную статистику…</div></div></div>';
+ document.body.append(modal);
+ modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.remove('open')});
+ $('matchModalClose').addEventListener('click',()=>modal.classList.remove('open'));
+ return modal;
+}
+async function openMatchDetails(matchId){
+ const modal=ensureMatchModal(),head=$('matchModalHead'),body=$('matchModalBody');
+ modal.classList.add('open');head.innerHTML='<div class="match-loading">Загружаем матч…</div><button class="match-modal-close" id="matchModalClose">✕</button>';
+ $('matchModalClose').addEventListener('click',()=>modal.classList.remove('open'));
+ body.innerHTML='<div class="match-loading">Получаем подробную статистику матча…</div>';
+ try{
+  const r=await fetch(API+'/api/steam/match/'+encodeURIComponent(matchId),{headers:{Authorization:'Bearer '+token}});
+  const d=await r.json();if(!r.ok)throw Error(d.detail||'Не удалось загрузить матч');
+  head.innerHTML='<img src="'+escapeSteamText(d.hero_icon||'')+'" alt=""><div><h3>'+escapeSteamText(d.hero_name)+'</h3><p>Матч #'+escapeSteamText(d.match_id)+' · '+formatMatchDuration(d.duration)+'</p></div><button class="match-modal-close" id="matchModalClose">✕</button>';
+  $('matchModalClose').addEventListener('click',()=>modal.classList.remove('open'));
+  const result=d.win?'ПОБЕДА':'ПОРАЖЕНИЕ',cls=d.win?'win':'loss';
+  const fields=[['K / D / A',d.kills+' / '+d.deaths+' / '+d.assists],['Уровень',d.level],['Последние удары',d.last_hits],['Добивания',d.denies],['Золото в минуту',d.gold_per_min],['Опыт в минуту',d.xp_per_min],['Урон героям',Number(d.hero_damage||0).toLocaleString('ru-RU')],['Урон строениям',Number(d.tower_damage||0).toLocaleString('ru-RU')],['Лечение',Number(d.hero_healing||0).toLocaleString('ru-RU')]];
+  const itemIds=[d.item_0,d.item_1,d.item_2,d.item_3,d.item_4,d.item_5].filter(x=>Number(x)>0);
+  body.innerHTML='<div class="match-result '+cls+'">'+result+'</div><div class="match-detail-grid">'+fields.map(x=>'<div class="match-detail-stat"><b>'+escapeSteamText(x[1])+'</b><span>'+escapeSteamText(x[0])+'</span></div>').join('')+'</div><div class="match-items">'+itemIds.map(id=>'<img src="https://cdn.cloudflare.steamstatic.com/apps/dota2/images/dota_react/items/'+id+'.png" alt="Предмет '+id+'" title="Предмет '+id+'" onerror="this.style.display=\'none\'">').join('')+'</div>';
+ }catch(e){body.innerHTML='<div class="match-loading">Ошибка: '+escapeSteamText(e.message)+'</div>'}
+}
 function renderSteamSidebar(d){
  const card=$('steamSideCard');if(!card)return;
  const name=escapeSteamText(d.name||'Игрок Steam'),avatar=escapeSteamText(d.avatar||''),profile=escapeSteamText(d.profile_url||('https://steamcommunity.com/profiles/'+d.steam_id));
@@ -802,8 +864,11 @@ function renderSteamSidebar(d){
  const hasMatchStats=Number(d.matches||0)>0;
  const wins=hasMatchStats?Number(d.wins||0).toLocaleString('ru-RU'):'—';
  const losses=hasMatchStats?Number(d.losses||0).toLocaleString('ru-RU'):'—';
+ const recent=Array.isArray(d.recent_matches)?d.recent_matches:[];
  card.classList.add('is-auth');
- card.innerHTML='<div class="steam-user-head"><img class="steam-user-avatar" src="'+avatar+'" alt="Аватар Steam" onerror="this.style.opacity=.25"><div style="min-width:0"><div class="steam-user-name">'+name+'</div><div class="steam-user-id">Steam ID: '+escapeSteamText(d.steam_id)+'</div></div></div><div class="steam-user-level">Уровень Steam <strong>'+escapeSteamText(level)+'</strong></div><div class="steam-user-rank">♛ Ранг Dota 2: '+escapeSteamText(d.rank||'Неизвестно')+'</div><div class="steam-user-stats"><div class="steam-user-stat"><b>'+wins+'</b><span>ПОБЕДЫ</span></div><div class="steam-user-stat"><b>'+losses+'</b><span>ПОРАЖЕНИЯ</span></div><div class="steam-user-stat"><b>'+winrate+'</b><span>ВИНРЕЙТ</span></div></div><a class="steam-user-link" href="'+profile+'" target="_blank" rel="noopener">Открыть профиль Steam ↗</a>'+(hasMatchStats?'':(d.stats_pending?'<div class="steam-user-note">OpenDota обновляет статистику. Подожди немного и обнови страницу.</div>':'<div class="steam-user-note">Статистика матчей пока недоступна.'+(d.opendota_wl_error?' Ошибка OpenDota: '+escapeSteamText(d.opendota_wl_error):d.opendota_profile_error?' Ошибка профиля OpenDota: '+escapeSteamText(d.opendota_profile_error):d.opendota_request_error?' Не удалось запросить обновление: '+escapeSteamText(d.opendota_request_error):' Ожидаем данные OpenDota.')+'</div>'))+(!d.steam_api_key_configured?'<div class="steam-user-note">Для уровня Steam нужен ключ Steam Web API на сервере.</div>':'');
+ card.innerHTML='<div class="steam-user-head"><img class="steam-user-avatar" src="'+avatar+'" alt="Аватар Steam" onerror="this.style.opacity=.25"><div style="min-width:0"><div class="steam-user-name">'+name+'</div><div class="steam-user-id">Steam ID: '+escapeSteamText(d.steam_id)+'</div></div></div><div class="recent-match-block"><div class="recent-match-title">ПОСЛЕДНИЕ КАТКИ · '+recent.length+'</div>'+(recent.length?'<div class="recent-match-grid">'+recent.map(m=>'<button class="recent-match-icon '+(m.win?'win':'loss')+'" data-match-id="'+escapeSteamText(m.match_id)+'" title="'+escapeSteamText(m.hero_name)+' · '+(m.win?'Победа':'Поражение')+' · '+m.kills+'/'+m.deaths+'/'+m.assists+'"><img src="'+escapeSteamText(m.hero_icon||'')+'" alt="'+escapeSteamText(m.hero_name)+'" loading="lazy"></button>').join('')+'</div>':'<div class="recent-match-empty">'+(d.recent_matches_error?'История матчей временно недоступна.':'Матчи пока не найдены.')+'</div>')+'</div><div class="steam-user-level">Уровень Steam <strong>'+escapeSteamText(level)+'</strong></div><div class="steam-user-rank">♛ Ранг Dota 2: '+escapeSteamText(d.rank||'Неизвестно')+'</div><div class="steam-user-stats"><div class="steam-user-stat"><b>'+wins+'</b><span>ПОБЕДЫ</span></div><div class="steam-user-stat"><b>'+losses+'</b><span>ПОРАЖЕНИЯ</span></div><div class="steam-user-stat"><b>'+winrate+'</b><span>ВИНРЕЙТ</span></div></div><a class="steam-user-link" href="'+profile+'" target="_blank" rel="noopener">Открыть профиль Steam ↗</a>'+(hasMatchStats?'':(d.stats_pending?'<div class="steam-user-note">OpenDota обновляет статистику. Подожди немного и обнови страницу.</div>':'<div class="steam-user-note">Статистика матчей пока недоступна.'+(d.opendota_wl_error?' Ошибка OpenDota: '+escapeSteamText(d.opendota_wl_error):d.opendota_profile_error?' Ошибка профиля OpenDota: '+escapeSteamText(d.opendota_profile_error):d.opendota_request_error?' Не удалось запросить обновление: '+escapeSteamText(d.opendota_request_error):' Ожидаем данные OpenDota.')+'</div>'))+(!d.steam_api_key_configured?'<div class="steam-user-note">Для уровня Steam нужен ключ Steam Web API на сервере.</div>':'');
+ card.querySelectorAll('[data-match-id]').forEach(button=>button.addEventListener('click',()=>openMatchDetails(button.dataset.matchId)));
+ updateMainSteamStats(d);
 }
 async function loadSteamSidebar(){if(!token)return;try{const r=await fetch(API+'/api/steam/profile',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error('Не удалось загрузить профиль');const d=await r.json();renderSteamSidebar(d)}catch(e){const card=$('steamSideCard');if(card){card.classList.remove('is-auth');card.innerHTML='<div class="steam-mark">◉</div><b>Steam подключён</b><small>Не удалось загрузить статистику. Обнови страницу позже.</small>'}}}
 async function refreshMe(){if(!token)return;try{const r=await fetch(API+'/api/me',{headers:{Authorization:'Bearer '+token}});if(r.status===401){localStorage.removeItem('aimaster_token');localStorage.removeItem('steam_id');token=null;$('steamBtn').textContent='Войти через Steam';$('steamHint').textContent='Сессия Steam завершена. Войди снова.';return}if(!r.ok)throw Error('Сервер временно недоступен');const d=await r.json();$('chatStatus').textContent='Вход через Steam · ID '+(d.steam_id||localStorage.getItem('steam_id')||'подключён')+' · кредитов: '+d.credits;$('steamHint').textContent='Steam подключён · ID '+(d.steam_id||localStorage.getItem('steam_id')||'');$('steamBtn').textContent='Steam подключён';loadSteamSidebar()}catch(e){$('steamBtn').textContent='Steam подключён';$('steamHint').textContent='Steam сохранён · сервер временно не отвечает';$('chatStatus').textContent='Не удалось проверить сессию. Повтори позже — повторный вход не требуется.'}}
