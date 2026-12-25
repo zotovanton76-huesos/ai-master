@@ -736,11 +736,13 @@ body::before{
 .steam-user-avatar{width:42px;height:42px;flex:0 0 42px;object-fit:cover;border-radius:8px;border:1px solid #a855f766;background:#20283a}
 .steam-user-name{font-size:10px;font-weight:850;line-height:1.25;overflow-wrap:anywhere;color:#f4f2fb}
 .steam-user-id{font-size:8px;color:#8793a8;margin-top:3px}
-.steam-user-level{margin:9px 0 7px;padding:6px 7px;border-radius:6px;background:#a855f71b;border:1px solid #a855f744;font-size:10px;color:#dfc8ff;font-weight:800}
-.steam-user-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px}
-.steam-user-stat{min-width:0;padding:6px 5px;border-radius:6px;background:#ffffff08;border:1px solid #ffffff10}
-.steam-user-stat b{display:block;font-size:12px;color:#fff;line-height:1.25}
-.steam-user-stat span{display:block;margin-top:2px;font-size:7px;color:#9ca8bb;line-height:1.2}
+.steam-user-level{display:inline-flex;align-items:center;gap:7px;margin:9px 0 8px;padding:5px 9px;border-radius:5px;background:linear-gradient(145deg,#252a34,#151a23);border:1px solid #7d8796;font-size:9px;color:#d7dce5;font-weight:750;box-shadow:inset 0 1px #ffffff18,0 2px 8px #0005}
+.steam-user-level:before{content:"";width:7px;height:7px;border-radius:50%;background:linear-gradient(145deg,#d9dee7,#737d8b);box-shadow:0 0 7px #aeb8c755}
+.steam-user-level strong{font-size:12px;color:#fff;font-weight:900;margin-left:2px}
+.steam-user-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.steam-user-stat{min-width:0;padding:7px 4px;border-radius:6px;background:linear-gradient(145deg,#ffffff0b,#ffffff04);border:1px solid #ffffff16;text-align:center}
+.steam-user-stat b{display:block;font-size:12px;color:#fff;line-height:1.25;white-space:nowrap}
+.steam-user-stat span{display:block;margin-top:3px;font-size:7px;color:#aab3c3;line-height:1.2;letter-spacing:.15px}
 .steam-user-rank{font-size:9px;font-weight:850;color:#d7b7ff;margin:8px 0 2px;line-height:1.3}
 .steam-user-link{display:block;margin-top:8px;text-align:center;padding:6px;border-radius:6px;background:#ffffff0a;border:1px solid #ffffff18;color:#c9b0f2;font-size:8px;font-weight:800}
 .steam-user-note{font-size:7px;color:#8793a8;line-height:1.35;margin-top:6px}
@@ -796,10 +798,11 @@ function renderSteamSidebar(d){
  const card=$('steamSideCard');if(!card)return;
  const name=escapeSteamText(d.name||'Игрок Steam'),avatar=escapeSteamText(d.avatar||''),profile=escapeSteamText(d.profile_url||('https://steamcommunity.com/profiles/'+d.steam_id));
  const level=d.steam_level==null?(d.steam_api_key_configured?'—':'добавь API-ключ'):d.steam_level;
- const winrate=d.winrate==null?'—':d.winrate+'%';
- const matches=d.matches?Number(d.matches).toLocaleString('ru-RU'):'—';
+ const winrate=d.winrate==null?'—':Number(d.winrate).toLocaleString('ru-RU')+'%';
+ const wins=Number(d.wins||0).toLocaleString('ru-RU');
+ const losses=Number(d.losses||0).toLocaleString('ru-RU');
  card.classList.add('is-auth');
- card.innerHTML='<div class="steam-user-head"><img class="steam-user-avatar" src="'+avatar+'" alt="Аватар Steam" onerror="this.style.opacity=.25"><div style="min-width:0"><div class="steam-user-name">'+name+'</div><div class="steam-user-id">Steam ID: '+escapeSteamText(d.steam_id)+'</div></div></div><div class="steam-user-level">Уровень Steam: '+escapeSteamText(level)+'</div><div class="steam-user-rank">♛ Ранг Dota 2: '+escapeSteamText(d.rank||'Неизвестно')+'</div><div class="steam-user-stats"><div class="steam-user-stat"><b>'+matches+'</b><span>ВСЕГО МАТЧЕЙ</span></div><div class="steam-user-stat"><b>'+winrate+'</b><span>ВИНРЕЙТ</span></div></div><a class="steam-user-link" href="'+profile+'" target="_blank" rel="noopener">Открыть профиль Steam ↗</a>'+(d.stats_available?'':'<div class="steam-user-note">Матчи и ранг появятся, если профиль Dota 2 открыт.</div>')+(!d.steam_api_key_configured?'<div class="steam-user-note">Для уровня Steam нужен ключ Steam Web API на сервере.</div>':'');
+ card.innerHTML='<div class="steam-user-head"><img class="steam-user-avatar" src="'+avatar+'" alt="Аватар Steam" onerror="this.style.opacity=.25"><div style="min-width:0"><div class="steam-user-name">'+name+'</div><div class="steam-user-id">Steam ID: '+escapeSteamText(d.steam_id)+'</div></div></div><div class="steam-user-level">Уровень Steam <strong>'+escapeSteamText(level)+'</strong></div><div class="steam-user-rank">♛ Ранг Dota 2: '+escapeSteamText(d.rank||'Неизвестно')+'</div><div class="steam-user-stats"><div class="steam-user-stat"><b>'+wins+'</b><span>ПОБЕДЫ</span></div><div class="steam-user-stat"><b>'+losses+'</b><span>ПОРАЖЕНИЯ</span></div><div class="steam-user-stat"><b>'+winrate+'</b><span>ВИНРЕЙТ</span></div></div><a class="steam-user-link" href="'+profile+'" target="_blank" rel="noopener">Открыть профиль Steam ↗</a>'+(d.stats_available?'':'<div class="steam-user-note">Матчи и ранг появятся, если профиль Dota 2 открыт.</div>')+(!d.steam_api_key_configured?'<div class="steam-user-note">Для уровня Steam нужен ключ Steam Web API на сервере.</div>':'');
 }
 async function loadSteamSidebar(){if(!token)return;try{const r=await fetch(API+'/api/steam/profile',{headers:{Authorization:'Bearer '+token}});if(!r.ok)throw Error('Не удалось загрузить профиль');const d=await r.json();renderSteamSidebar(d)}catch(e){const card=$('steamSideCard');if(card){card.classList.remove('is-auth');card.innerHTML='<div class="steam-mark">◉</div><b>Steam подключён</b><small>Не удалось загрузить статистику. Обнови страницу позже.</small>'}}}
 async function refreshMe(){if(!token)return;try{const r=await fetch(API+'/api/me',{headers:{Authorization:'Bearer '+token}});if(r.status===401){localStorage.removeItem('aimaster_token');localStorage.removeItem('steam_id');token=null;$('steamBtn').textContent='Войти через Steam';$('steamHint').textContent='Сессия Steam завершена. Войди снова.';return}if(!r.ok)throw Error('Сервер временно недоступен');const d=await r.json();$('chatStatus').textContent='Вход через Steam · ID '+(d.steam_id||localStorage.getItem('steam_id')||'подключён')+' · кредитов: '+d.credits;$('steamHint').textContent='Steam подключён · ID '+(d.steam_id||localStorage.getItem('steam_id')||'');$('steamBtn').textContent='Steam подключён';loadSteamSidebar()}catch(e){$('steamBtn').textContent='Steam подключён';$('steamHint').textContent='Steam сохранён · сервер временно не отвечает';$('chatStatus').textContent='Не удалось проверить сессию. Повтори позже — повторный вход не требуется.'}}
