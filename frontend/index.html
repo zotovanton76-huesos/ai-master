@@ -978,7 +978,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     if (top - height + 5 < 82 || top > window.innerHeight - 4 || x < -20 || x > window.innerWidth + 20) return;
     const point = {
       x: THREE.MathUtils.clamp(x - width / 2, 4, window.innerWidth - width - 4),
-      y: THREE.MathUtils.clamp(top - height + 5, 4, window.innerHeight - height - 4),
+      y: THREE.MathUtils.clamp(top - height + 5, 82, window.innerHeight - height - 12),
       type
     };
     const spacing = type === 'gap' ? 2 : (type === 'letter' ? 8 : 20);
@@ -989,28 +989,23 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     const points = [];
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let node, checked = 0;
-    while ((node = walker.nextNode()) && checked < 1800 && points.length < 245) {
+
+    // Letter platforms: every landing point is anchored to a visible, non-space glyph.
+    while ((node = walker.nextNode()) && checked < 2200 && points.length < 220) {
       checked++;
       const parent = node.parentElement;
-      if (!parent || parent.closest('#bountyCompanion,script,style,noscript,textarea,input,select,option,svg')) continue;
+      if (!parent || parent.closest('#bountyCompanion,script,style,noscript,textarea,input,select,option,svg,[aria-hidden="true"]')) continue;
       const text = node.nodeValue || '';
-      if (text.trim().length < 2) continue;
+      if (!text.trim()) continue;
       const style = getComputedStyle(parent);
-      if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') continue;
-
-      // Trace actual glyph positions: Bounty Hunter can hop along individual letters,
-      // not just between two ends of a text line.
+      if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
       const range = document.createRange();
-      for (let i = 0; i < text.length && points.length < 245; i++) {
+      for (let i = 0; i < text.length && points.length < 220; i++) {
+        if (/\\s/.test(text[i])) continue;
         try {
           range.setStart(node, i);
           range.setEnd(node, i + 1);
           const glyph = range.getBoundingClientRect();
-          if (glyph.height >= 5 && /\\s/.test(text[i])) {
-            // Small landing point in the gap between words: a quick little hop.
-            if (glyph.width >= 2) addRoutePoint(points, glyph.left + glyph.width / 2, glyph.top, 'gap');
-            continue;
-          }
           if (glyph.width >= 1 && glyph.height >= 5) {
             addRoutePoint(points, glyph.left + glyph.width / 2, glyph.top, 'letter');
           }
@@ -1018,38 +1013,29 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
       }
     }
 
-    const blocks = document.querySelectorAll('section,article,h1,h2,h3,h4,p,.panel,.card,.banner,.chatwindow,.statpanel,button,a,[class*="panel"],[class*="card"],[class*="block"]');
+    // Block platforms: sample only their top edge. Never use the bottom or empty interior.
+    const blocks = document.querySelectorAll(
+      'section,article,.panel,.card,.banner,.chatwindow,.statpanel,.portal-sidecard,.feature,.guide,.newsbox,button,a'
+    );
     for (const element of blocks) {
-      if (points.length >= 300) break;
-      if (element.closest('#bountyCompanion')) continue;
+      if (points.length >= 420 || element.closest('#bountyCompanion')) break;
       const style = getComputedStyle(element);
-      if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') continue;
+      if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
       const rect = element.getBoundingClientRect();
-      if (rect.width < 90 || rect.height < 24) continue;
-      addRoutePoint(points, rect.left + rect.width * 0.22, rect.top, 'block');
-      addRoutePoint(points, rect.left + rect.width * 0.78, rect.top, 'block');
+      if (rect.width < 42 || rect.height < 20 || rect.bottom < 0 || rect.top > window.innerHeight) continue;
+      const step = 18;
+      for (let x = rect.left + 10; x < rect.right - 5 && points.length < 420; x += step) {
+        addRoutePoint(points, x, rect.top, 'block');
+      }
     }
 
-    // Add explicit stops on cards and grid columns, including the left/right rails.
-    const columns = document.querySelectorAll('.grid3 > *, .herogrid > *, .portal-left > *, .portal-right > *, .portal-main > *, .stats > *, .guides > *');
-    for (const element of columns) {
-      if (points.length >= 300) break;
-      if (element.closest('#bountyCompanion')) continue;
-      const style = getComputedStyle(element);
-      if (style.display === 'none' || style.visibility === 'hidden' || style.opacity === '0') continue;
-      const rect = element.getBoundingClientRect();
-      if (rect.width < 35 || rect.height < 28 || rect.bottom < 0 || rect.top > window.innerHeight) continue;
-      addRoutePoint(points, rect.left + rect.width / 2, rect.top, 'column');
-      addRoutePoint(points, rect.left + rect.width / 2, rect.bottom, 'column');
-    }
-
-    // Keep route distributed over the whole visible page, not only the first text rows.
+    // Remove near-duplicate stops, then order each surface row without inventing space platforms.
     points.sort((a, b) => a.y - b.y || a.x - b.x);
     const rows = [];
     for (const point of points) {
-      let row = rows.find(item => Math.abs(item.y - point.y) < 10);
+      let row = rows.find(item => Math.abs(item.y - point.y) < 6);
       if (!row) { row = {y:point.y, points:[]}; rows.push(row); }
-      if (point.type === 'gap' || !row.points.some(p => p.type !== 'gap' && Math.abs(p.x - point.x) < 10)) row.points.push(point);
+      if (!row.points.some(p => Math.abs(p.x - point.x) < 7)) row.points.push(point);
     }
     rows.sort((a,b) => a.y-b.y);
     const route = [];
@@ -1066,7 +1052,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
     roamTarget = null;
     lastRouteRefresh = performance.now();
     routeNeedsRefresh = false;
-    console.info('Bounty Hunter parkour rows:', rows.length, 'points:', routePoints.length);
+    console.info('Bounty Hunter supported platforms:', rows.length, 'rows;', routePoints.length, 'landings');
   }
 
   function beginJump(x, y, duration = 680) {
@@ -1194,14 +1180,21 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
         const distance = Math.hypot(dx, dy);
         if (distance > 9) {
           faceSide(dx);
-          if (distance <= 29 && (pointerTarget.type === 'gap' || dy > 7 || distance > 15)) {
-            const target = pointerTarget;
-            beginJump(target.x, target.y, 300);
-          } else {
+          const landing = routePoints.reduce((best, point) => {
+            const fromHere = Math.hypot(point.x - currentX, point.y - currentY);
+            const towardCursor = Math.hypot(point.x - pointerTarget.x, point.y - pointerTarget.y);
+            return fromHere > 5 && fromHere <= 24 && towardCursor < best.cursorDistance
+              ? {point, cursorDistance:towardCursor} : best;
+          }, {point:null,cursorDistance:Infinity}).point;
+          if (landing && (Math.abs(landing.y - currentY) > 3 || Math.abs(landing.x - currentX) > 13)) {
+            beginJump(landing.x, landing.y, 480);
+          } else if (Math.abs(dy) <= 3 && Math.abs(dx) <= 13) {
             setAction(runClip || idleClip);
-            const step = Math.min(distance, 38 * delta);
-            setElementPosition(currentX + dx / distance * step, currentY + dy / distance * step);
+            const step = Math.sign(dx) * Math.min(Math.abs(dx), 24 * delta);
+            setElementPosition(currentX + step, currentY);
             runMotion(now);
+          } else {
+            setAction(idleClip || runClip);
           }
           nextRoamAt = now;
         } else {
@@ -1218,18 +1211,18 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
           const dx = roamTarget.x - currentX;
           const dy = roamTarget.y - currentY;
           const distance = Math.hypot(dx, dy);
-          const shouldJump = roamTarget.type === 'gap' || dy > 6 || distance > 14;
-          if (distance > 30) {
+          const shouldJump = Math.abs(dy) > 3 || distance > 13;
+          if (distance > 24) {
             const nearby = routePoints.reduce((best, point) => {
               const d = Math.hypot(point.x - currentX, point.y - currentY);
-              return d > 5 && d <= 30 && d < best.distance ? {point, distance:d} : best;
+              return d > 5 && d <= 24 && d < best.distance ? {point, distance:d} : best;
             }, {point:null, distance:Infinity});
             roamTarget = nearby.point;
             nextRoamAt = now + 40;
           } else if (shouldJump && distance > 5) {
             const target = roamTarget;
             roamTarget = null;
-            beginJump(target.x, target.y, 620);
+            beginJump(target.x, target.y, 500);
           } else if (Math.abs(dx) > 3 && Math.abs(dx) <= 30) {
             faceSide(dx);
             setAction(runClip || idleClip);
@@ -1240,7 +1233,7 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
           } else if (Math.abs(dy) > 6 || Math.abs(dx) > 30) {
             const target = roamTarget;
             roamTarget = null;
-            beginJump(target.x, target.y, 650);
+            beginJump(target.x, target.y, 500);
           } else {
             roamTarget = null;
             setAction(idleClip || runClip);
