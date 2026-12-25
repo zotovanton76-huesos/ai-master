@@ -844,6 +844,9 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
   const canvas = document.getElementById('bountyCompanionCanvas');
   const input = document.getElementById('chatInput');
   if (!mascot || !canvas || !input) return;
+  // Keep the sleeping character physically inside the greeting bubble, not beside the chat card.
+  const greeting = mascot.closest('#assistant')?.querySelector('.messages .bubble:first-child');
+  if (greeting && mascot.parentElement !== greeting) greeting.appendChild(mascot);
   const hint = mascot.querySelector('.bh-hint');
   if (hint) hint.textContent = 'Загружаю 3D-персонажа…';
   const asset = name => new URL('./assets/bounty-hunter/' + name, document.baseURI).href;
@@ -1263,45 +1266,50 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
         }
       } else if (now >= nextRoamAt) {
         if (routeNeedsRefresh || !routePoints.length || now - lastRouteRefresh > 6500) collectRoutePoints();
-        if (!roamTarget && routePoints.length) {
-          roamTarget = routePoints[routeCursor % routePoints.length];
-          routeCursor = (routeCursor + 1) % routePoints.length;
-        }
-        if (roamTarget) {
-          const dx = roamTarget.x - currentX;
-          const dy = roamTarget.y - currentY;
-          const distance = Math.hypot(dx, dy);
-          const shouldJump = Math.abs(dy) > 3 || distance > 13;
-          if (distance > 24) {
-            const nearby = routePoints.reduce((best, point) => {
-              const d = Math.hypot(point.x - currentX, point.y - currentY);
-              return d > 5 && d <= 24 && d < best.distance ? {point, distance:d} : best;
-            }, {point:null, distance:Infinity});
-            roamTarget = nearby.point;
-            nextRoamAt = now + 40;
-          } else if (shouldJump && distance > 5) {
-            const target = roamTarget;
-            roamTarget = null;
-            beginJump(target.x, target.y, 500);
-          } else if (Math.abs(dx) > 3 && Math.abs(dx) <= 30) {
-            faceSide(dx);
+        // Build every move from a reachable neighbour of the character's CURRENT position.
+        // Never advance a route cursor to a distant point and never teleport/clamp a long jump.
+        const neighbours = routePoints.map(point => ({
+          point,
+          dx: point.x - currentX,
+          dy: point.y - currentY,
+          distance: Math.hypot(point.x - currentX, point.y - currentY)
+        })).filter(item => item.distance > 3 && item.distance <= 29);
+        neighbours.sort((a,b) => {
+          const sameRowA = Math.abs(a.dy) <= 3 ? 0 : 1;
+          const sameRowB = Math.abs(b.dy) <= 3 ? 0 : 1;
+          if (sameRowA !== sameRowB) return sameRowA - sameRowB;
+          // Prefer small, forward steps; only hop to a nearby row when no same-row step exists.
+          return a.distance - b.distance;
+        });
+        const next = neighbours[0];
+        if (next) {
+          const {point,dx,dy,distance} = next;
+          faceSide(dx);
+          if (Math.abs(dy) > 3) {
+            // A short hop between adjacent text/block platforms only.
+            beginJump(point.x, point.y, 560);
+            nextRoamAt = now + 600;
+          } else {
             setAction(runClip || idleClip);
-            const step = Math.sign(dx) * Math.min(Math.abs(dx), 26 * delta);
+            const step = Math.sign(dx) * Math.min(Math.abs(dx), 34 * delta);
             setElementPosition(currentX + step, currentY);
             runMotion(now);
-            nextRoamAt = now;
-          } else if (Math.abs(dy) > 6 || Math.abs(dx) > 30) {
-            const target = roamTarget;
-            roamTarget = null;
-            beginJump(target.x, target.y, 500);
-          } else {
-            roamTarget = null;
-            setAction(idleClip || runClip);
-            nextRoamAt = now + 150;
+            // Once the point is reached, the next frame chooses another nearby neighbour.
+            nextRoamAt = now + 16;
           }
         } else {
-          setAction(idleClip || runClip);
-          nextRoamAt = now + 1000;
+          // If the route was refreshed, realign to the closest visible landing point by a tiny hop.
+          const nearest = routePoints.reduce((best, point) => {
+            const d = Math.hypot(point.x-currentX, point.y-currentY);
+            return d < best.distance ? {point,distance:d} : best;
+          }, {point:null,distance:Infinity});
+          if (nearest.point && nearest.distance <= 42) {
+            beginJump(nearest.point.x, nearest.point.y, 560);
+            nextRoamAt = now + 600;
+          } else {
+            setAction(idleClip || runClip);
+            nextRoamAt = now + 180;
+          }
         }
       }
       if (landingPulse && !jumpState && !fallState) {
