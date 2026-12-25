@@ -800,27 +800,35 @@ body::before{
 
 
 
-/* Match list is temporarily portalled to body so it sits above the backdrop. */
+/* Recent matches open in a separate fixed layer; dashboard cards never move. */
 #recentMatchesBackdrop{
  position:fixed!important;inset:0!important;
- background:rgba(3,5,12,.68)!important;
- -webkit-backdrop-filter:blur(3px)!important;
- backdrop-filter:blur(3px)!important;
+ background:rgba(3,5,12,.78)!important;
+ -webkit-backdrop-filter:blur(4px)!important;
+ backdrop-filter:blur(4px)!important;
  z-index:2147483000!important;
 }
-#profileRecentMatches.is-expanded{
- z-index:2147483001!important;
- background:linear-gradient(145deg,#202633,#121824)!important;
- border:1px solid #596273!important;
- border-radius:0 0 12px 12px!important;
- box-shadow:0 18px 60px #000e!important;
+#recentMatchesLayer{
+ position:fixed!important;z-index:2147483001!important;
+ display:block!important;overflow:visible!important;
+ pointer-events:auto!important;box-sizing:border-box!important;
 }
-#profileRecentMatches.is-expanded .profile-recent-grid{
+#recentMatchesLayer #profileRecentMatches{
+ position:relative!important;inset:auto!important;
+ display:block!important;width:100%!important;max-width:none!important;
+ max-height:100%!important;overflow-y:auto!important;
+ margin:0!important;padding:14px!important;box-sizing:border-box!important;
+ border:1px solid #687080!important;border-radius:0 0 12px 12px!important;
+ background:linear-gradient(145deg,#202633,#121824)!important;
+ box-shadow:0 18px 60px #000e!important;
+ z-index:1!important;
+}
+#recentMatchesLayer .profile-recent-grid{
  grid-template-columns:repeat(5,minmax(0,1fr))!important;
  row-gap:10px!important;
 }
 @media(max-width:700px){
- #profileRecentMatches.is-expanded .profile-recent-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #recentMatchesLayer .profile-recent-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 
 </style></head>
@@ -877,11 +885,13 @@ function closeRecentMatches(){
  if(!holder||!panel||!panel.__recentOverlayOpen)return;
  holder.classList.remove('is-expanded');
  const placeholder=panel.__recentHolderPlaceholder;
+ const layer=$('recentMatchesLayer');
  if(placeholder&&placeholder.parentNode){
   holder.removeAttribute('style');
   placeholder.parentNode.insertBefore(holder,placeholder);
   placeholder.remove();
  }
+ if(layer)layer.remove();
  const backdrop=$('recentMatchesBackdrop');if(backdrop)backdrop.remove();
  document.removeEventListener('keydown',panel.__recentEscapeHandler);
  panel.__recentEscapeHandler=null;
@@ -902,32 +912,25 @@ function toggleRecentMatches(holder,d){
  holder.parentNode.insertBefore(placeholder,holder);
  panel.__recentHolderPlaceholder=placeholder;
  panel.__recentOverlayOpen=true;
- const backdrop=document.createElement('div');backdrop.id='recentMatchesBackdrop';
+ const backdrop=document.createElement('div');
+ backdrop.id='recentMatchesBackdrop';
  backdrop.addEventListener('click',()=>{closeRecentMatches();updateMainSteamStats(d)});
  document.body.append(backdrop);
- holder.classList.add('is-expanded');
- document.body.append(holder);
- Object.assign(holder.style,{
-  position:'fixed',
-  left:Math.max(8,panelRect.left)+'px',
-  top:Math.max(8,holderRect.top)+'px',
-  width:panelRect.width+'px',
+ const layer=document.createElement('div');
+ layer.id='recentMatchesLayer';
+ Object.assign(layer.style,{
+  position:'fixed',left:Math.max(8,panelRect.left)+'px',
+  top:Math.max(8,holderRect.top)+'px',width:panelRect.width+'px',
   maxHeight:'calc(100vh - '+Math.max(16,Math.max(8,holderRect.top)+16)+'px)',
-  overflowY:'auto',
-  zIndex:'10001',
-  boxSizing:'border-box',
-  margin:'0',
-  padding:'14px',
-  border:'1px solid #596273',
-  borderRadius:'0 0 12px 12px',
-  background:'linear-gradient(145deg,#202633,#121824)',
-  boxShadow:'0 18px 60px #000e'
+  overflow:'hidden',boxSizing:'border-box',zIndex:'2147483001'
  });
+ document.body.append(layer);
+ holder.classList.add('is-expanded');
+ layer.append(holder);
  panel.__recentEscapeHandler=e=>{if(e.key==='Escape'){closeRecentMatches();updateMainSteamStats(d)}};
  document.addEventListener('keydown',panel.__recentEscapeHandler);
  updateMainSteamStats(d);
-}
-function updateMainSteamStats(d){
+}function updateMainSteamStats(d){
  const set=(id,value)=>{const el=$(id);if(el)el.textContent=value};
  set('profileMmr',d.estimated_mmr!=null?Number(d.estimated_mmr).toLocaleString('ru-RU'):'—');
  set('profileWinrate',d.winrate==null?'—':Number(d.winrate).toLocaleString('ru-RU')+'%');
