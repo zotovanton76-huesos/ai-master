@@ -797,6 +797,26 @@ body::before{
 #profile.recent-overlay-open{border:1px solid #687080!important;background:linear-gradient(145deg,#202633,#141a25)!important;box-shadow:0 18px 60px #000c!important;overflow-y:auto!important}
 .profile-recent-matches.is-expanded{border-top:1px solid #596273;border-radius:0;padding:12px 0 0;background:transparent;box-shadow:none}
 @media(max-width:700px){.profile-recent-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.profile-recent-icon .recent-hero-name{font-size:9px}}
+
+/* Recent matches: keep the five-match preview inside its card; expanded card overlays lower content. */
+@media(min-width:721px){
+  .portal-mid{align-items:start!important}
+  .portal-mid>#profile{
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    align-self:start!important;
+    overflow:visible!important;
+  }
+}
+#profile.recent-overlay-open{
+  height:auto!important;
+  min-height:0!important;
+  max-height:calc(100vh - 24px)!important;
+  overflow-y:auto!important;
+  box-sizing:border-box!important;
+}
+
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
