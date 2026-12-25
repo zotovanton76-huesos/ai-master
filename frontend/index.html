@@ -708,6 +708,18 @@ body::before{
 }
 @media(max-width:1550px){body::before,body::after{display:none}}
 @media(max-width:720px){body::before,body::after{display:none}}
+
+/* User-selected Dota 2 concept-art banner */
+.banner{
+  background-image:
+    linear-gradient(90deg,#080a12 0%,#0a0c16d9 28%,#0a0c1666 62%,#0a0c1630 100%),
+    url('https://ru5-files.vgtimes.ru/gallery/main/186351/dota2-concept-art1.webp') !important;
+  background-position:center center !important;
+  background-size:cover !important;
+  background-repeat:no-repeat !important;
+  border-color:#a855f788;
+}
+.banner:before{display:none !important}
 </style></head>
 <body>
 <header><div class="wrap head"><a class="brand" href="#"><span class="logo">⚔</span>Toha<span>Dota2</span></a><nav><a href="#heroes">Герои</a><a href="#assistant">AI-ассистент</a><a href="#profile">Статистика</a><a href="#news">Новости</a><a href="#team">Тиммейты</a></nav><div class="headright"><span class="pill">♛ TohaDota2 PLUS</span><button class="steam" id="steamBtn">Войти через Steam</button></div></div></header>
