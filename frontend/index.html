@@ -246,9 +246,10 @@ footer{display:none}
 .portal-main .guide-section .guide h3{font-size:9px;margin:0 0 4px}
 .portal-main .guide-section .guide p{font-size:8px;line-height:1.35}
 .portal-main .guide-section .sectionhead{display:none}
-.portal-main #assistant .chatwindow:before{content:"🤖";float:left;font-size:32px;margin:2px 10px 4px 0;filter:drop-shadow(0 0 10px #6a8dff88)}
+/* AI card: remove the robot emoji and lift the entire greeting text */
+.portal-main #assistant .chatwindow:before{content:none!important;display:none!important}
 .portal-main #assistant .chatwindow{min-height:174px!important}
-.portal-main #assistant .messages{max-height:90px!important;min-height:90px!important}
+.portal-main #assistant .messages{max-height:90px!important;min-height:90px!important;transform:translateY(-14px)}
 .portal-main #assistant .chatform{margin-top:5px!important}
 .portal-right .newsbox{min-height:190px}
 .portal-right .newsbox .paneltitle h2{font-size:11px}
