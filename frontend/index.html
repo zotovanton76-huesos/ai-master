@@ -188,7 +188,7 @@ main.wrap{padding:0 10px 20px}
 .bannerin{padding:24px 28px;max-width:480px}.eyebrow{font-size:8px;padding:0;border:0;background:none}.banner h1{font-size:36px;line-height:1;margin:7px 0;letter-spacing:-1.5px}.banner p{font-size:10px;margin:5px 0;line-height:1.4}.banner .actions{display:none}
 .portal-mid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .portal-mid .statpanel,.portal-mid #assistant,.portal-right .newsbox,.portal-right #team{margin:0;min-width:0;padding:10px;border-radius:8px;background:linear-gradient(145deg,#171d2a,#10151f);border:1px solid #293244;box-shadow:none}
-.portal-mid .statpanel{min-height:174px}.paneltitle{margin-bottom:8px}.paneltitle h2{font-size:11px}.muted{font-size:9px}.stats{gap:5px}.stat{padding:7px}.stat b{font-size:18px}.stat small{font-size:8px}
+.portal-mid .statpanel{min-height:174px}.portal-mid .statpanel{height:auto!important;min-height:0!important;align-self:start!important;overflow:visible!important}.paneltitle{margin-bottom:8px}.paneltitle h2{font-size:11px}.muted{font-size:9px}.stats{gap:5px}.stat{padding:7px}.stat b{font-size:18px}.stat small{font-size:8px}
 #steamHint{margin:8px 0 0;font-size:9px}
 .portal-main .section{padding:10px 0 0}.portal-main .sectionhead{margin-bottom:8px}.portal-main .sectionhead h2{font-size:14px;margin:0}.portal-main .sectionhead p,.portal-main .sectionhead .tag{display:none}
 .portal-main #heroes{padding-top:10px}.portal-main #heroes .herobar{display:none}.portal-main #heroes .herogrid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}.portal-main #heroes .heroitem{aspect-ratio:1.12/1;border-radius:6px}.portal-main #heroes .heroitem span{font-size:8px;padding:12px 2px 3px}
@@ -793,8 +793,9 @@ body::before{
 .profile-recent-matches .recent-match-empty{font-size:11px;color:#8d9ab0;padding:6px 0}
 .profile-recent-matches.is-expanded{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8050b8 #111621}
 .profile-recent-matches.is-expanded .profile-recent-grid{row-gap:10px}
-#recentMatchesBackdrop{position:fixed;inset:0;background:rgba(105,110,122,.68);backdrop-filter:blur(3px);z-index:10000}
-.profile-recent-matches.is-expanded{border:1px solid #a855f7;border-radius:12px;padding:12px;background:linear-gradient(145deg,#171d2a,#0d121d);box-shadow:0 18px 60px #000c}
+#recentMatchesBackdrop{position:fixed;inset:0;background:rgba(66,70,80,.76);backdrop-filter:blur(2px);z-index:10000}
+#profile.recent-overlay-open{border:1px solid #687080!important;background:linear-gradient(145deg,#202633,#141a25)!important;box-shadow:0 18px 60px #000c!important;overflow-y:auto!important}
+.profile-recent-matches.is-expanded{border-top:1px solid #596273;border-radius:0;padding:12px 0 0;background:transparent;box-shadow:none}
 @media(max-width:700px){.profile-recent-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.profile-recent-icon .recent-hero-name{font-size:9px}}
 </style></head>
 <body>
@@ -846,40 +847,40 @@ $('heroSearch').addEventListener('input',renderHeroes);$('heroAttr').addEventLis
 function escapeSteamText(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function formatMatchDuration(value){const n=Number(value)||0;return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
 function closeRecentMatches(){
- const holder=$('profileRecentMatches');
- if(!holder||!holder.__recentPlaceholder)return;
- const placeholder=holder.__recentPlaceholder;
- placeholder.parentNode.insertBefore(holder,placeholder);
- placeholder.remove();
- holder.__recentPlaceholder=null;
+ const holder=$('profileRecentMatches'),panel=$('profile');
+ if(!holder||!panel||!panel.__recentOverlayOpen)return;
  holder.classList.remove('is-expanded');
- holder.removeAttribute('style');
+ panel.classList.remove('recent-overlay-open');
+ if(panel.__recentOriginalStyle===null)panel.removeAttribute('style');else panel.setAttribute('style',panel.__recentOriginalStyle);
+ panel.__recentOriginalStyle=null;
  const backdrop=$('recentMatchesBackdrop');if(backdrop)backdrop.remove();
- document.body.style.overflow=holder.__recentPreviousOverflow||'';
- holder.__recentPreviousOverflow='';
- document.removeEventListener('keydown',holder.__recentEscapeHandler);
- holder.__recentEscapeHandler=null;
+ document.body.style.overflow=panel.__recentPreviousOverflow||'';
+ panel.__recentPreviousOverflow='';
+ document.removeEventListener('keydown',panel.__recentEscapeHandler);
+ panel.__recentEscapeHandler=null;
+ panel.__recentOverlayOpen=false;
 }
 function toggleRecentMatches(holder,d){
- if(holder.classList.contains('is-expanded')){
+ const panel=$('profile');
+ if(!panel)return;
+ if(panel.__recentOverlayOpen){
   closeRecentMatches();
   updateMainSteamStats(d);
   return;
  }
- const rect=holder.getBoundingClientRect();
- const placeholder=document.createComment('recent-matches-position');
- holder.parentNode.insertBefore(placeholder,holder);
- holder.__recentPlaceholder=placeholder;
- holder.__recentPreviousOverflow=document.body.style.overflow;
+ const rect=panel.getBoundingClientRect();
+ panel.__recentOriginalStyle=panel.getAttribute('style');
+ panel.__recentPreviousOverflow=document.body.style.overflow;
+ panel.__recentOverlayOpen=true;
  const backdrop=document.createElement('div');backdrop.id='recentMatchesBackdrop';
  backdrop.addEventListener('click',()=>{closeRecentMatches();updateMainSteamStats(d)});
  document.body.append(backdrop);
- document.body.append(holder);
  holder.classList.add('is-expanded');
- Object.assign(holder.style,{position:'fixed',left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',maxHeight:'calc(100vh - '+Math.max(12,rect.top+12)+'px)',overflowY:'auto',zIndex:'10001',margin:'0',boxSizing:'border-box'});
+ panel.classList.add('recent-overlay-open');
+ Object.assign(panel.style,{position:'fixed',left:Math.max(8,rect.left)+'px',top:Math.max(8,rect.top)+'px',width:rect.width+'px',maxHeight:'calc(100vh - '+Math.max(16,Math.max(8,rect.top)+16)+'px)',overflowY:'auto',zIndex:'10001',margin:'0',boxSizing:'border-box'});
  document.body.style.overflow='hidden';
- holder.__recentEscapeHandler=e=>{if(e.key==='Escape'){closeRecentMatches();updateMainSteamStats(d)}};
- document.addEventListener('keydown',holder.__recentEscapeHandler);
+ panel.__recentEscapeHandler=e=>{if(e.key==='Escape'){closeRecentMatches();updateMainSteamStats(d)}};
+ document.addEventListener('keydown',panel.__recentEscapeHandler);
  updateMainSteamStats(d);
 }
 function updateMainSteamStats(d){
