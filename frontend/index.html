@@ -1018,7 +1018,8 @@ import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/
       'section,article,.panel,.card,.banner,.chatwindow,.statpanel,.portal-sidecard,.feature,.guide,.newsbox,button,a'
     );
     for (const element of blocks) {
-      if (points.length >= 420 || element.closest('#bountyCompanion')) break;
+      if (points.length >= 420) break;
+      if (element.closest('#bountyCompanion')) continue;
       const style = getComputedStyle(element);
       if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) continue;
       const rect = element.getBoundingClientRect();
