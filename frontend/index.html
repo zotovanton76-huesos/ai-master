@@ -810,7 +810,7 @@ body::before{
 }
 #recentMatchesLayer{
  position:fixed!important;z-index:2147483001!important;
- display:block!important;height:calc(100vh - 24px)!important;
+ display:block!important;height:auto!important;
  max-height:none!important;overflow:hidden!important;
  pointer-events:auto!important;box-sizing:border-box!important;
 }
@@ -922,7 +922,7 @@ function toggleRecentMatches(holder,d){
  Object.assign(layer.style,{
   position:'fixed',left:Math.max(8,panelRect.left)+'px',
   top:Math.max(8,holderRect.top)+'px',width:panelRect.width+'px',
-  height:'calc(100vh - '+Math.max(16,Math.max(8,holderRect.top)+16)+'px)',
+  height:Math.max(120,window.innerHeight-Math.max(8,holderRect.top)-16)+'px',
   maxHeight:'none',overflow:'hidden',boxSizing:'border-box',zIndex:'2147483001'
  });
  document.body.append(layer);
